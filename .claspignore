@@ -1,0 +1,11 @@
+**/**
+!*.gs
+!*.html
+!appsscript.json
+!test.js
+tests/**
+.claude/**
+node_modules/**
+**/.DS_Store
+**/*.md
+.git/**

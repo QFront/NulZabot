@@ -1,0 +1,7 @@
+.DS_Store
+.clasp.json
+.memsearch/
+.claude/
+.env*
+*.pem
+*.key

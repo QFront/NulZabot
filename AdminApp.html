@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нуль Забот | Управление</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script async src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #f3f4f6);
+            --text-color: var(--tg-theme-text-color, #1f2937);
+            --btn-color: var(--tg-theme-button-color, #3b82f6);
+            --btn-text: var(--tg-theme-button-text-color, #ffffff);
+            --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+            --hint-color: var(--tg-theme-hint-color, #6b7280);
+            --danger-color: #ef4444;
+            --success-color: #10b981;
+            --border-color: rgba(0,0,0,0.08);
+        }
+        
+        html { font-size: 14px; }
+        @media (min-width: 576px) { html { font-size: 15px; } }
+        @media (min-width: 768px) { html { font-size: 16px; } }
+
+        body { background-color: var(--bg-color); color: var(--text-color); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 80px; }
+        
+        .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); margin-bottom: 1.5rem; overflow: hidden; }
+        .section-title { font-weight: 700; margin-bottom: 1rem; color: var(--text-color); font-size: clamp(1.1rem, 4vw, 1.25rem); }
+        
+        .btn-tg { background-color: var(--btn-color); color: var(--btn-text); border-radius: 8px; font-weight: 500; border: none; transition: 0.2s; }
+        .btn-tg:hover { opacity: 0.9; color: var(--btn-text); transform: translateY(-1px); }
+        .form-control, .form-select { background-color: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.6rem 1rem; font-size: 0.95rem; }
+        .form-control:focus, .form-select:focus { border-color: var(--btn-color); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); background-color: var(--bg-color); color: var(--text-color); }
+        .input-group-text { background-color: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 8px; }
+        
+        .top-nav { background-color: var(--bg-color); padding: 12px 16px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 1000; display: flex; gap: 8px; scroll-behavior: smooth; -ms-overflow-style: none; scrollbar-width: none; }
+        .top-nav::-webkit-scrollbar { display: none; }
+        .top-nav .nav-pill { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 20px; color: var(--hint-color); text-decoration: none; font-weight: 500; background: var(--card-bg); border: 1px solid var(--border-color); cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); font-size: 0.9rem; }
+        .top-nav .nav-pill.active { background-color: var(--btn-color); color: var(--btn-text); border-color: var(--btn-color); box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2); }
+        .top-nav .nav-pill i { margin-right: 6px; font-size: 1.05rem; }
+        
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; animation: fadeUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; }
+        .table { color: var(--text-color); margin-bottom: 0; white-space: nowrap; }
+        .table td, .table th { border-color: var(--border-color); vertical-align: middle; padding: 12px 16px; font-size: 0.9rem; }
+        .table th { color: var(--hint-color); font-weight: 600; background-color: rgba(0,0,0,0.02); text-transform: uppercase; font-size: 0.75rem; border-bottom: 1px solid var(--border-color) !important; }
+        
+        .hero-card { background: linear-gradient(135deg, var(--btn-color), #2563eb); color: white; border: none; padding: clamp(20px, 5vw, 30px); text-align: center; border-radius: 12px; }
+        .hero-card h2 { font-size: clamp(1.8rem, 8vw, 2.5rem); font-weight: 800; margin: 8px 0; line-height: 1.1; }
+        .stat-card { background: var(--card-bg); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid var(--border-color); height: 100%; }
+        
+        .badge-custom { padding: 4px 8px; border-radius: 6px; font-weight: 500; font-size: 0.75rem; }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; background-color: var(--btn-color); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.95rem; flex-shrink: 0; }
+        
+        .service-toggle { border-left: 4px solid var(--btn-color); padding-left: 14px; margin-bottom: 16px; }
+        .cohort-table td { text-align: center; padding: 8px 4px; font-size: 0.8rem; }
+        .cohort-cell { border-radius: 4px; color: #000; font-weight: 500; display: inline-block; padding: 4px 8px; min-width: 45px;}
+        
+        #loader { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2000; text-align: center; background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid var(--border-color); }
+        
+        /* Message Bubbles for Tickets */
+        .msg-bubble { background-color: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; border-bottom-left-radius: 2px; padding: 12px 16px; position: relative; margin-bottom: 15px; color: var(--text-color); font-weight: 500;}
+        .msg-bubble::before { content: ""; position: absolute; bottom: -1px; left: -8px; border-width: 8px 8px 0 0; border-style: solid; border-color: var(--border-color) transparent transparent transparent; }
+        .msg-bubble::after { content: ""; position: absolute; bottom: 0; left: -6px; border-width: 7px 7px 0 0; border-style: solid; border-color: var(--bg-color) transparent transparent transparent; }
+
+        @media (max-width: 576px) {
+            .hero-card .d-flex { flex-direction: column; gap: 8px; align-items: center; }
+            .btn-action-group { flex-direction: column; width: 100%; }
+            .btn-action-group .btn { width: 100%; margin-bottom: 8px; }
+            .form-control-responsive { width: 100% !important; margin-bottom: 8px;}
+        }
+    
+#loader { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-color); display: flex; align-items: center; justify-content: center; z-index: 3000; opacity: 1; -webkit-transition: opacity .3s ease; transition: opacity .3s ease; }
+#loader.hide { opacity: 0; pointer-events: none; }
+.splash { text-align: center; padding: 0 24px; }
+.splash-logo { font-size: 64px; line-height: 1; -webkit-animation: bob 1.2s ease-in-out infinite; animation: bob 1.2s ease-in-out infinite; }
+.splash-name { font-weight: 800; font-size: 1.6rem; margin-top: 12px; color: var(--text-color); }
+.splash-sub { color: var(--hint-color); margin-top: 2px; }
+.dots i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--btn-color); margin: 16px 4px 0; -webkit-animation: dot 1s infinite ease-in-out; animation: dot 1s infinite ease-in-out; }
+.dots i:nth-child(2) { -webkit-animation-delay: .15s; animation-delay: .15s; }
+.dots i:nth-child(3) { -webkit-animation-delay: .3s; animation-delay: .3s; }
+@-webkit-keyframes bob { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-8px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@-webkit-keyframes dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@keyframes dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.sk { background: linear-gradient(90deg, rgba(128,128,128,.12) 25%, rgba(128,128,128,.22) 37%, rgba(128,128,128,.12) 63%); background-size: 400% 100%; -webkit-animation: shimmer 1.3s ease infinite; animation: shimmer 1.3s ease infinite; border-radius: 8px; }
+.sk-line { height: 14px; }
+.sk-pill { height: 36px; width: 92px; border-radius: 20px; display: inline-block; margin-right: 8px; }
+.w40 { width: 40%; } .w60 { width: 60%; } .w90 { width: 90%; }
+@-webkit-keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.fade-in { -webkit-animation: fadeUp .25s ease both; animation: fadeUp .25s ease both; }
+.top-nav { min-height: 62px; }
+.pager { display: flex; justify-content: center; align-items: center; margin: 8px 0 24px; }
+.pager button { margin: 0 14px; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 4000; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 420px); pointer-events: none; }
+.toast-msg { background: #111827; color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; box-shadow: 0 6px 18px rgba(0,0,0,.25); text-align: center; }
+.toast-msg.err { background: #b91c1c; }
+.dlg-back { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.45); z-index: 3500; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.dlg { background: var(--card-bg); color: var(--text-color); border-radius: 14px; padding: 20px; width: min(94vw, 420px); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.perm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border-color); }
+.perm-row:last-child { border-bottom: 0; }
+.perm-danger { color: #b91c1c; }
+.perm-group { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--hint-color); font-weight: 700; margin: 14px 0 4px; }
+.soon-tag { font-size: .65rem; background: var(--bg-color); color: var(--hint-color); border-radius: 8px; padding: 1px 6px; margin-left: 6px; }
+.linkbox { word-break: break-all; font-size: .85rem; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; }
+.dlg.wide { width: min(96vw, 640px); max-height: 88vh; overflow-y: auto; }
+.fam-row { cursor: pointer; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--border-color); font-size: .92rem; }
+.kv:last-child { border-bottom: 0; }
+.kv span:first-child { color: var(--hint-color); }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 70px; }
+.bars i { flex: 1; background: var(--btn-color); border-radius: 3px 3px 0 0; min-height: 2px; opacity: .85; }
+.stat-card.link { cursor: pointer; }
+.chip { display: inline-block; border: 1px solid var(--border-color); background: var(--card-bg); border-radius: 16px; padding: 4px 12px; margin: 0 6px 6px 0; font-size: .85rem; cursor: pointer; }
+.subnav { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.subnav button { border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: 18px; padding: 6px 14px; font-size: .9rem; }
+.subnav button.on { background: var(--btn-color); color: var(--btn-text); border-color: var(--btn-color); }
+.muted { color: var(--hint-color); }
+.msg-bubble { white-space: pre-wrap; word-break: break-word; }
+.reply-note { white-space: pre-wrap; word-break: break-word; font-size: .9rem; background: rgba(16,185,129,.08); border-left: 3px solid var(--success-color); border-radius: 6px; padding: 8px 12px; }
+.nav-badge { background: #ef4444; color: #fff; border-radius: 10px; font-size: .7rem; padding: 1px 7px; margin-left: 6px; font-weight: 700; }
+@media (max-width: 576px) {
+  .hero-card .d-flex { flex-direction: column; gap: 8px; align-items: center; }
+  .form-control-responsive { width: 100% !important; margin-bottom: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="splash"><div class="splash-logo">🐾</div><div class="splash-name">Нуль Забот</div><div class="splash-sub">Панель управления</div><div class="dots"><i></i><i></i><i></i></div></div></div>
+<div class="top-nav shadow-sm" id="nav"><span class="sk sk-pill"></span><span class="sk sk-pill"></span><span class="sk sk-pill"></span><span class="sk sk-pill"></span></div>
+<div class="container px-3 px-md-4 mt-4" id="app"></div>
+<div id="toast"></div>
+<div id="dlg-root"></div>
+
+<script>
+const SESSION = <?!= SESSION_JSON ?>;
+const ME0 = <?!= ME_JSON ?>;
+const CLEAN = <?!= CLEAN_JSON ?>;
+const PAGE_VERSION = '2026-11-30.6';      // версия самой страницы (видна на дашборде и в диагностике)
+
+let me = null, tab = 'home', sub = 'staff', tfilter = 'open';
+const pg = { tickets: 1, unknowns: 1, dict: 1, audit: 1, families: 1, broadcasts: 1 };
+const resetPages = () => { pg.tickets = pg.unknowns = pg.dict = pg.audit = pg.families = pg.broadcasts = 1; famChat = null; };
+let famChat = null, FCAT = null, STATS = null;
+const ff = { q: '', flag: '', tariff: '', type: '', sort: 'act' };
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const can = p => !!me && (me.all || me.perms.indexOf(p) >= 0);
+
+function api(action, payload) {
+  return new Promise((resolve, reject) => {
+    if (!window.google || !google.script || !google.script.run) { reject({ error: 'Нет связи с сервером' }); return; }
+    google.script.run
+      .withSuccessHandler(r => (r && r.ok) ? resolve(r.data) : reject(r || { error: 'Нет ответа' }))
+      .withFailureHandler(e => reject({ error: (e && e.message) || 'Нет связи' }))
+      .adminCall(SESSION, action, payload || {});
+  });
+}
+
+function toast(msg, err) {
+  const d = document.createElement('div');
+  d.className = 'toast-msg' + (err ? ' err' : '');
+  d.textContent = msg;
+  $('#toast').appendChild(d);
+  setTimeout(() => d.remove(), err ? 5000 : 2600);
+}
+
+function fail(e) {
+  if (e && e.code === 'session') { expired(); return; }
+  toast((e && e.error) || 'Ошибка', true);
+}
+
+function expired() {
+  $('#app').innerHTML = '<div class="card p-4 text-center"><h5 class="fw-bold">Сеанс истёк</h5><p class="muted mb-0">Напишите боту <b>/admin</b> — он пришлёт новую ссылку.</p></div>';
+  $('#nav').innerHTML = '';
+}
+
+function ask(title, text, okText, danger) {
+  return new Promise(resolve => {
+    const root = $('#dlg-root');
+    root.innerHTML = '<div class="dlg-back"><div class="dlg"><h5 class="fw-bold mb-2">' + esc(title) + '</h5><div class="mb-3 muted" style="white-space:pre-line">' + esc(text) + '</div>' +
+      '<div class="d-flex gap-2"><button class="btn btn-light flex-grow-1" id="dlg-no">Отмена</button><button class="btn ' + (danger ? 'btn-danger' : 'btn-tg') + ' flex-grow-1" id="dlg-yes">' + esc(okText || 'Да') + '</button></div></div></div>';
+    $('#dlg-yes').onclick = () => { root.innerHTML = ''; resolve(true); };
+    $('#dlg-no').onclick = () => { root.innerHTML = ''; resolve(false); };
+  });
+}
+
+function busy(btn, on) { if (!btn) return; btn.disabled = !!on; if (on) { btn.dataset.t = btn.innerHTML; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>'; } else if (btn.dataset.t) btn.innerHTML = btn.dataset.t; }
+
+function copyText(t) {
+  // в окне Telegram/Apps Script буфер обмена браузера часто закрыт — запасной путь через временное поле
+  try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(() => legacyCopy(t)); } catch (e) {}
+  return legacyCopy(t);
+}
+function legacyCopy(t) {
+  return new Promise((resolve, reject) => {
+    const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); ok ? resolve() : reject(new Error('copy'));
+  });
+}
+
+const ACTION_NAMES = {
+  'admin.login': 'Вход', 'denied': 'Отказ в доступе', 'staff.setRole': 'Смена роли', 'staff.revoke': 'Доступ отключён', 'staff.restore': 'Доступ возвращён',
+  'role.create': 'Создана роль', 'role.save': 'Изменена роль', 'role.delete': 'Удалена роль', 'invite.create': 'Создано приглашение', 'invite.revoke': 'Приглашение отозвано',
+  'invite.used': 'Приглашение принято', 'ticket.reply': 'Ответ на обращение', 'ticket.close': 'Обращение закрыто', 'unknown.resolve': 'Слово в словарь',
+  'unknown.dismiss': 'Фраза пропущена', 'dict.moderate': 'Решение по слову',
+  'family.gift_days': 'Подарены дни', 'family.extend_trial': 'Продлён пробный', 'family.gift_feature': 'Подарена функция', 'family.set_tariff': 'Смена тарифа',
+  'family.revoke_feature': 'Функция выключена', 'family.set_lang': 'Смена языка семьи', 'family.note': 'Заметка о семье',
+  'broadcast.start': 'Запуск рассылки', 'broadcast.stop': 'Рассылка остановлена',
+  'family.pause': 'Семья на паузе', 'family.resume': 'Семья возобновлена', 'config.set': 'Изменена настройка',
+  'promo.create': 'Создан промокод', 'promo.on': 'Промокод включён', 'promo.off': 'Промокод выключен', 'referrals.rules': 'Правила приглашений',
+  'backup.snap': 'Снимок семьи', 'backup.restore': 'Откат семьи', 'health.check': 'Проверка таблицы семьи'
+};
+const actName = a => ACTION_NAMES[a] || a;
+
+// ---------------------------------------------------------------- вкладки
+
+const TABS = [
+  { id: 'home', title: 'Дашборд', icon: 'bi-graph-up-arrow', perm: null, view: viewHome },
+  { id: 'analytics', title: 'Аналитика', icon: 'bi-bar-chart-line', perm: 'stats.view', view: viewAnalytics },
+  { id: 'families', title: 'Семьи', icon: 'bi-people', perm: 'families.view', view: viewFamilies },
+  { id: 'tickets', title: 'Поддержка', icon: 'bi-headset', perm: 'tickets.view', view: viewTickets },
+  { id: 'dict', title: 'Словарь', icon: 'bi-journal-text', perm: 'dict.view', view: viewDict },
+  { id: 'unknowns', title: 'Непонятые', icon: 'bi-question-circle', perm: 'unknowns.view', view: viewUnknowns },
+  { id: 'broadcasts', title: 'Рассылки', icon: 'bi-megaphone', perm: 'broadcasts.view', view: viewBroadcasts },
+  { id: 'config', title: 'Настройки', icon: 'bi-sliders', perm: 'config.view', view: viewConfig },
+  { id: 'promo', title: 'Промокоды', icon: 'bi-ticket-perforated', perm: 'promo.manage', view: viewPromo },
+  { id: 'refs', title: 'Приглашения', icon: 'bi-person-plus', perm: 'referrals.view', view: viewRefs },
+  { id: 'backups', title: 'Бэкапы', icon: 'bi-clock-history', perm: 'backups.view', view: viewBackups },
+  { id: 'health', title: 'Здоровье', icon: 'bi-heart-pulse', perm: 'health.view', view: viewHealth },
+  { id: 'load', title: 'Нагрузка', icon: 'bi-speedometer2', perm: 'health.view', view: viewLoad },
+  { id: 'access', title: 'Доступы', icon: 'bi-shield-lock', perm: 'staff.manage', view: viewAccess },
+  { id: 'audit', title: 'Аудит', icon: 'bi-shield-check', perm: 'audit.view', view: viewAudit },
+  { id: 'sandbox', title: 'Песочница', icon: 'bi-code-slash', perm: 'sandbox.use', view: viewSandbox },
+  { id: 'diag', title: 'Диагностика', icon: 'bi-hdd', perm: null, lead: true, view: viewDiag }      // только руководитель
+];
+
+function renderNav() {
+  const tabs = TABS.filter(t => (!t.perm || can(t.perm)) && (!t.lead || me.root));
+  $('#nav').innerHTML = tabs.map(t => '<a class="nav-pill' + (t.id === tab ? ' active' : '') + '" data-tab="' + t.id + '"><i class="bi ' + t.icon + '"></i> ' + esc(t.title) +
+    (t.id === 'tickets' && me.tickets > 0 ? '<span class="nav-badge">' + me.tickets + '</span>' : '') + '</a>').join('');
+  $$('#nav .nav-pill').forEach(a => a.onclick = () => { tab = a.dataset.tab; resetPages(); show(); });
+}
+
+const skel = n => new Array((n || 3) + 1).join('<div class="card p-4 mb-3"><div class="sk sk-line w60"></div><div class="sk sk-line w90 mt-3"></div><div class="sk sk-line w40 mt-2"></div></div>');
+
+/** Переключатель страниц: «← 2 / 5 →». */
+function pagerHtml(page, pages) {
+  if (pages <= 1) return '';
+  return '<div class="pager"><button class="btn btn-outline-secondary btn-sm" data-pg="-1"' + (page <= 1 ? ' disabled' : '') + '>←</button><span class="muted fw-bold">' + page + ' / ' + pages + '</span>' +
+    '<button class="btn btn-outline-secondary btn-sm" data-pg="1"' + (page >= pages ? ' disabled' : '') + '>→</button></div>';
+}
+function bindPager(root, page, pages, go) {
+  $$('[data-pg]', root).forEach(b => b.onclick = () => { const n = page + Number(b.dataset.pg); if (n >= 1 && n <= pages) go(n); });
+}
+
+function setBadge(n) { if (me && me.tickets !== n) { me.tickets = n; renderNav(); } }
+
+// Каждая вкладка рисуется в своём контейнере: если человек успел перейти дальше, запоздавший ответ попадёт
+// в уже убранный контейнер и ничего не испортит (раньше он затирал новый экран).
+function show() {
+  const t = TABS.find(x => x.id === tab && (!x.perm || can(x.perm)) && (!x.lead || me.root)) || TABS[0];
+  tab = t.id;
+  renderNav();
+  try { const act = $('#nav .nav-pill.active'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+  try { const tg = window.Telegram && window.Telegram.WebApp; if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (e) {}
+  const el = document.createElement('div');
+  el.className = 'fade-in';
+  el.innerHTML = skel(3);
+  const app = $('#app'); app.innerHTML = ''; app.appendChild(el);
+  Promise.resolve(t.view(el)).catch(e => { if (el.parentNode === app || (e && e.code === 'session')) fail(e); });
+}
+
+// ---------------------------------------------------------------- дашборд
+
+function viewHome(el) {
+  drawHome(el);
+  if (can('stats.view')) api('stats.dashboard').then(d => { STATS = d; if (el.parentNode) drawHome(el); }).catch(() => {});
+  api('me').then(d => { me = d; if (el.parentNode) { drawHome(el); renderNav(); } }).catch(() => {});
+}
+
+function drawHome(el) {
+  const by = Object.keys(me.today.by).map(k => '<li class="d-flex justify-content-between"><span>' + esc(actName(k)) + '</span><b>' + me.today.by[k] + '</b></li>').join('');
+  el.innerHTML =
+    '<h5 class="section-title">Пульс системы</h5>' +
+    '<div class="card hero-card mb-4 shadow-sm"><div class="opacity-75 text-uppercase fw-bold" style="font-size:.8rem">Добро пожаловать</div><h2 class="fw-bold my-2">' + esc(me.name) + '</h2>' +
+    '<div class="d-flex justify-content-center small mt-2"><span class="bg-white bg-opacity-25 px-3 py-1 rounded-pill">' + esc(me.role.name) + (me.root ? ' 👑' : '') + '</span></div></div>' +
+    '<div class="row g-3 mb-4"><div class="col-6"><div class="stat-card"><h3 class="mb-0 fw-bold">' + me.today.actions + '</h3><small class="text-muted mt-1">Действий сегодня</small></div></div>' +
+    '<div class="col-6"><div class="stat-card"><h3 class="mb-0 fw-bold">' + (can('tickets.view') ? me.tickets : me.perms.length) + '</h3><small class="text-muted mt-1">' + (can('tickets.view') ? 'Ждут ответа' : 'Прав в роли') + '</small></div></div></div>' +
+    (can('stats.view') ? statsHtml() : '') +
+    (by ? '<h5 class="section-title">Что вы делали сегодня</h5><div class="card p-3 mb-4"><ul class="list-unstyled mb-0">' + by + '</ul></div>' : '') +
+    (can('staff.manage') ? '<div class="card p-3 mb-4"><div class="fw-bold mb-1">Как добавить сотрудника</div><div class="muted small">«Доступы» → «Приглашения»: выберите роль и создайте ссылку. Человек нажмёт «Start» в боте — и окажется в команде. Узнавать Telegram ID не нужно.</div></div>' : '') +
+    (me.soon && me.soon.length ? '<div class="card p-3 mb-4 text-center muted small">Скоро: ' + me.soon.map(esc).join(' · ') + '</div>' : '') +
+    '<div class="text-center muted small mb-4">Версия ' + esc(me.version) + ' · страница ' + esc(PAGE_VERSION) + '</div>';
+  $$('[data-goflag]', el).forEach(c => c.onclick = () => { if (!can('families.view')) return; resetPages(); ff.flag = c.dataset.goflag; tab = 'families'; show(); });
+}
+
+/** Блок платформы на дашборде: из реестра семей (кэш 5 минут на сервере). */
+function statsHtml() {
+  const s = STATS;
+  if (!s) return '<h5 class="section-title">Платформа</h5><div class="card p-4 mb-4"><div class="sk sk-line w60"></div><div class="sk sk-line w90 mt-3"></div></div>';
+  const tile = (n, t, flag, cls) => '<div class="col-6 col-md-3"><div class="stat-card' + (flag ? ' link' : '') + '"' + (flag ? ' data-goflag="' + flag + '"' : '') + '><h3 class="mb-0 fw-bold ' + (cls || '') + '">' + n + '</h3><small class="text-muted mt-1">' + t + '</small></div></div>';
+  const max = Math.max(1, ...s.series.map(x => x.n));
+  const tariffs = Object.keys(s.tariffs).map(k => '<span class="chip">' + esc(k) + ': <b>' + s.tariffs[k] + '</b></span>').join('');
+  const langs = Object.keys(s.langs).map(k => '<span class="chip">' + esc(k) + ': <b>' + s.langs[k] + '</b></span>').join('');
+  return '<h5 class="section-title">Платформа <span class="muted fw-normal fs-6">на ' + esc(s.at) + '</span></h5>' +
+    '<div class="row g-3 mb-3">' + tile(s.total, 'Семей', 'active') + tile(s.active7, 'Активны за 7 дней') + tile(s.new7, 'Новых за неделю') + tile(s.members, 'Участников') + '</div>' +
+    '<div class="row g-3 mb-3">' + tile(s.zero, 'Без единой записи', 'zero', 'text-warning') + tile(s.idle7, 'Замолчали 7+ дней', 'idle', 'text-warning') +
+      tile(s.expiring7, 'Подписка кончается ≤7 дн.', 'expiring', 'text-danger') + tile(s.expired30, 'Истекла за 30 дней', 'expired', 'text-danger') + '</div>' +
+    '<div class="card p-3 mb-3"><div class="d-flex justify-content-between small muted mb-2"><span>Новые семьи за 14 дней</span><span>за 30 дней: <b>' + s.new30 + '</b></span></div>' +
+      '<div class="bars">' + s.series.map(x => '<i style="height:' + Math.round(x.n / max * 100) + '%" title="' + esc(x.d) + ': ' + x.n + '"></i>').join('') + '</div>' +
+      '<div class="d-flex justify-content-between small muted mt-1"><span>' + esc(s.series[0].d) + '</span><span>' + esc(s.series[s.series.length - 1].d) + '</span></div></div>' +
+    '<div class="card p-3 mb-4"><div class="small muted mb-2">Личных: <b>' + s.personal + '</b> · групп: <b>' + s.groups + '</b> · активны сегодня: <b>' + s.active1 + '</b> · за 30 дней: <b>' + s.active30 + '</b> · отключено: <b>' + s.off + '</b></div>' +
+      '<div class="small muted">Тарифы</div><div>' + tariffs + '</div><div class="small muted mt-1">Языки</div><div>' + langs + '</div></div>';
+}
+
+// ---------------------------------------------------------------- аналитика (воронка, функции, удержание)
+
+let anDays = 30;
+const anPct = (a, b) => b ? Math.round(a * 100 / b) : null;
+const anFmt = v => v === null ? '—' : v + '%';
+const anDur = m => m === null ? '—' : (m < 90 ? m + ' мин' : (m < 2880 ? Math.round(m / 60) + ' ч' : Math.round(m / 1440) + ' сут'));
+
+function viewAnalytics(el) {
+  el.innerHTML = '<h5 class="section-title">Аналитика</h5>' + skel(3);
+  return api('stats.analytics', { days: anDays }).then(d => { if (el.parentNode) drawAnalytics(el, d); });
+}
+
+function anInsights(d) {
+  const f = d.funnel, u = d.usage, out = [];
+  if (f.n >= 10) {
+    const steps = [['выбрали язык', f.n, f.lang, 'Упростите первое сообщение: язык можно определять по языку Telegram и не спрашивать.'],
+      ['нажали «Вести траты здесь»', f.lang, f.here, 'Люди не понимают, что делать после языка: проверьте текст и кнопку после выбора языка.'],
+      ['написали первую трату', f.here, f.msg1, 'Не хватает подсказки с примером: «кофе 15000». Проверьте урок-виджет и напоминание через час.']];
+    let worst = null;
+    steps.forEach(s => { const p = anPct(s[2], s[1]); if (p !== null && s[1] >= 5 && (!worst || p < worst.p)) worst = { p: p, s: s }; });
+    if (worst && worst.p < 80) out.push('Больше всего теряем на шаге «' + worst.s[0] + '»: проходят ' + worst.p + '%. ' + worst.s[3]);
+    if (f.noRec > 0 && f.msg1 > 0 && anPct(f.noRec, f.msg1) >= 15) out.push(f.noRec + ' человек написали, но бот ничего не записал (' + anPct(f.noRec, f.msg1) + '%). Разберите вкладку «Непонятые» и пополните словарь.');
+    const t = anPct(f.rec, f.n);
+    if (t !== null && t < 50) out.push('До первой траты доходит ' + t + '% от нажавших Start. Это главная цифра для улучшения онбординга.');
+  } else out.push('Воронка: пока ' + f.n + ' человек за период — мало для выводов (нужно хотя бы 10).');
+  if (u.nf >= 20) {
+    const rare = u.feats.filter(x => x.fams * 100 < u.nf * 5);
+    if (rare.length) out.push('Функции, которыми пользуется меньше 5% семей: ' + rare.map(x => x.f).join(', ') + '. Либо их не замечают (подсказка в боте), либо они не нужны.');
+  } else if (u.events) out.push('Функции: активных семей ' + u.nf + ' — проценты пока случайны (нужно 20+).');
+  const boost = u.ret.feats.filter(x => x.ak / x.a - x.bk / x.b >= 0.15).slice(0, 3);
+  if (boost.length) out.push('Семьи, которые в первую неделю попробовали «' + boost.map(x => x.f).join('», «') + '», чаще остаются на 5-й неделе. Стоит подвести новичков к этим функциям (это связь, не причина).');
+  return out;
+}
+
+function drawAnalytics(el, d) {
+  const f = d.funnel, u = d.usage;
+  const chips = [7, 30, 90].map(n => '<span class="chip' + (n === d.days ? ' fw-bold' : '') + '" data-d="' + n + '"' + (n === d.days ? ' style="background:var(--btn-color);color:#fff"' : '') + '>' + n + ' дн.</span>').join('');
+  const ins = anInsights(d);
+  const funnelRows = [['Нажали Start', f.n, null], ['Выбрали язык', f.lang, f.n], ['«Вести траты здесь»', f.here, f.lang], ['Написали первое сообщение', f.msg1, f.here], ['Бот записал первую трату', f.rec, f.msg1]]
+    .map(r => '<div class="mb-2"><div class="d-flex justify-content-between small"><span>' + r[0] + '</span><span><b>' + r[1] + '</b>' + (r[2] !== null ? ' <span class="muted">(' + anFmt(anPct(r[1], r[2])) + ')</span>' : '') + '</span></div>' +
+      '<div style="height:8px;background:var(--border-color);border-radius:4px"><div style="height:8px;width:' + (f.n ? Math.round(r[1] * 100 / f.n) : 0) + '%;background:var(--btn-color);border-radius:4px"></div></div></div>').join('');
+  const maxF = Math.max(1, ...u.feats.map(x => x.fams));
+  const featRows = u.feats.filter(x => x.n).map(x => '<div class="mb-2"><div class="d-flex justify-content-between small"><span>' + esc(x.f) + '</span><span><b>' + x.fams + '</b> сем. <span class="muted">(' + anFmt(anPct(x.fams, u.nf)) + ') · ' + x.users + ' чел. · ' + x.n + ' раз</span></span></div>' +
+    '<div style="height:6px;background:var(--border-color);border-radius:3px"><div style="height:6px;width:' + Math.round(x.fams * 100 / maxF) + '%;background:var(--btn-color);border-radius:3px;opacity:.8"></div></div></div>').join('');
+  const cell = w => { if (!w.e) return '<td><div class="cohort-cell" style="background:#f3f4f6;color:#9ca3af">–</div></td>'; const p = Math.round(w.a * 100 / w.e);
+    return '<td><div class="cohort-cell" title="' + w.a + ' из ' + w.e + '" style="background:rgba(59,130,246,' + (0.12 + p / 100 * 0.78).toFixed(2) + ');' + (p >= 50 ? 'color:#fff' : '') + '">' + p + '%</div></td>'; };
+  const cohorts = u.cohorts.length
+    ? '<div class="table-responsive"><table class="table cohort-table mb-0"><thead class="table-light"><tr><th class="text-start">Пришли с</th><th>Семей</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th></tr></thead><tbody>' +
+      u.cohorts.map(c => '<tr><td class="text-start fw-bold">' + esc(c.from) + '</td><td>' + c.n + '</td>' + c.w.map(cell).join('') + '</tr>').join('') + '</tbody></table></div>'
+    : '<div class="muted small">Пока нет семей, созданных после начала сбора статистики.</div>';
+  const retRows = u.ret.feats.length
+    ? '<div class="small muted mb-2">Новых семей: ' + u.ret.n + ', активны на 5-й неделе: <b>' + anFmt(anPct(u.ret.kept, u.ret.n)) + '</b>. Функция в 1-ю неделю → активны на 5-й (пользовались / нет):</div>' +
+      u.ret.feats.map(x => '<div class="kv"><span>' + esc(x.f) + '</span><span class="text-end"><b>' + anFmt(anPct(x.ak, x.a)) + '</b> (' + x.a + ') <span class="muted">/ ' + anFmt(anPct(x.bk, x.b)) + ' (' + x.b + ')</span></span></div>').join('') +
+      '<div class="small muted mt-2">Это связь, а не причина: активные семьи и так пробуют больше функций.</div>'
+    : '<div class="muted small">Нужно хотя бы 10 семей, проживших 5 недель с начала статистики (сейчас ' + u.ret.n + '). Первые цифры — не раньше ' + esc(u.ret.ready || '—') + '.</div>';
+  const langs = f.byLang.length ? '<div class="small muted mt-2">По языкам (Start → первая трата): ' + f.byLang.map(x => esc(x.l) + ' ' + x.n + ' → ' + x.rec + ' (' + anFmt(anPct(x.rec, x.n)) + ')').join(' · ') + '</div>' : '';
+  const m = d.macro, sum = v => v >= 1e9 ? (v / 1e9).toFixed(2) + ' млрд' : (v >= 1e6 ? Math.round(v / 1e6) + ' млн' : Math.round(v).toLocaleString('ru-RU'));
+  const topColors = ['#2563eb', '#06b6d4', '#f59e0b', '#dc3545', '#6b7280'];
+  const macro = '<h5 class="section-title">Макро-показатели платформы</h5>' +
+    '<div class="card p-4 mb-3 text-center" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border:none"><small class="opacity-75">Суммарный оборот трекинга (30 дней)</small>' +
+      '<h2 class="fw-bold my-2">' + sum(m.sp30 + m.in30) + ' сум</h2>' +
+      '<div class="d-flex justify-content-between small mt-2 opacity-75"><span><i class="bi bi-arrow-down-circle"></i> Траты: ' + sum(m.sp30) + '</span><span><i class="bi bi-arrow-up-circle"></i> Доходы: ' + sum(m.in30) + '</span></div></div>' +
+    '<div class="row g-3 mb-3"><div class="col-6"><div class="stat-card"><h3 class="mb-0 fw-bold">' + d.plat.total + '</h3><small class="text-muted">Активных семей</small></div></div>' +
+      '<div class="col-6"><div class="stat-card"><h3 class="mb-0 fw-bold text-success">+' + d.plat.new7 + '</h3><small class="text-muted">Новых за неделю</small></div></div></div>' +
+    '<div class="row g-3 mb-3"><div class="col-6"><div class="stat-card"><h3 class="mb-0 fw-bold">' + sum(m.avg) + '</h3><small class="text-muted">Средние траты семьи за 30 дн.</small></div></div>' +
+      '<div class="col-6"><div class="stat-card"><h3 class="mb-0 fw-bold">' + sum(m.sp7) + '</h3><small class="text-muted">Траты за 7 дней</small></div></div></div>' +
+    '<h5 class="section-title">Глобальный ТОП-5 категорий трат</h5><div class="card p-3 mb-2">' +
+      (m.top.length ? m.top.map((x, i) => '<div class="mb-3"><div class="d-flex justify-content-between small"><span>' + esc(x.c) + '</span><b>' + x.pct + '%</b></div><div style="height:8px;background:var(--border-color);border-radius:4px"><div style="height:8px;width:' + x.pct + '%;background:' + topColors[i] + ';border-radius:4px"></div></div></div>').join('') : '<div class="muted small">Данных пока нет: итоги считаются раз в сутки, первый расчёт — в ближайший час после обновления.</div>') + '</div>' +
+    '<div class="small muted mb-4">Итоги по ' + m.covered + ' из ' + m.total + ' семей (с записями за 30 дней: ' + m.withData + '), обновляются раз в сутки' + (m.oldest ? ', самый старый расчёт — ' + esc(m.oldest) : '') + '. Только суммы и категории, без текстов сообщений.</div>';
+  el.innerHTML = '<h5 class="section-title">Аналитика <span class="muted fw-normal fs-6">на ' + esc(d.at) + '</span></h5>' + macro +
+    '<div class="mb-3">' + chips + '</div>' +
+    '<div class="card p-3 mb-3"><div class="fw-bold mb-2">Что улучшить</div>' + (ins.length ? '<ul class="mb-0 ps-3">' + ins.map(x => '<li class="mb-1">' + esc(x) + '</li>').join('') + '</ul>' : '<div class="muted small">Явных проблем нет.</div>') + '</div>' +
+    '<h5 class="section-title">Воронка: от Start до первой траты</h5>' +
+    '<div class="card p-3 mb-3">' + funnelRows + '<div class="small muted mt-2">От Start до первой траты: <b>' + anFmt(anPct(f.rec, f.n)) + '</b>' + (f.rec ? ', обычно через ' + anDur(f.medianMin) : '') + '</div>' +
+      '<div class="small muted mt-1">Остановились: не выбрали язык — ' + f.noLang + '; выбрали язык, но не написали — ' + f.noMsg + '; написали, но бот не записал — ' + f.noRec + '</div>' + langs +
+      (f.groupsAdded ? '<div class="small muted mt-1">Добавили бота в группу: ' + f.groupsAdded + ', записали первую трату: ' + f.groupsRec + '</div>' : '') + '</div>' +
+    '<h5 class="section-title">Удержание по неделям</h5>' +
+    '<div class="card p-3 mb-3"><div class="small muted mb-2">Доля семей, которые писали боту в N-ю неделю после недели регистрации' + (u.since ? ' (данные с ' + esc(u.since) + ')' : '') + '. Наведите на ячейку — увидите число семей.</div>' + cohorts + '</div>' +
+    '<h5 class="section-title">Функции бота за ' + d.days + ' дн.</h5>' +
+    '<div class="card p-3 mb-3"><div class="small muted mb-3">Активных семей: <b>' + u.nf + '</b>, людей: <b>' + u.users + '</b>, обращений: <b>' + u.events + '</b></div>' + (featRows || '<div class="muted small">Событий пока нет.</div>') + '</div>' +
+    '<h5 class="section-title">Какие функции удерживают</h5><div class="card p-3 mb-4">' + retRows + '</div>';
+  $$('[data-d]', el).forEach(c => c.onclick = () => { anDays = Number(c.dataset.d); viewAnalytics(el); });
+}
+
+/** Окно с произвольным содержимым и кнопкой «Закрыть». */
+function sheet(title, html) {
+  const root = $('#dlg-root');
+  root.innerHTML = '<div class="dlg-back"><div class="dlg wide"><div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">' + esc(title) + '</h5>' +
+    '<button class="btn btn-light btn-sm" id="dlg-x"><i class="bi bi-x-lg"></i></button></div><div id="dlg-body">' + html + '</div></div></div>';
+  $('#dlg-x').onclick = () => { root.innerHTML = ''; };
+  $('.dlg-back', root).onclick = e => { if (e.target === e.currentTarget) root.innerHTML = ''; };
+  return $('#dlg-body', root);
+}
+const opKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const kv = (k, v) => '<div class="kv"><span>' + esc(k) + '</span><span class="text-end">' + v + '</span></div>';
+
+// ---------------------------------------------------------------- семьи
+
+const FLAGS = [['', 'Все'], ['active', 'Активные'], ['expiring', 'Кончается'], ['expired', 'Истекла'], ['zero', 'Без записей'], ['idle', 'Замолчали'], ['paused', 'На паузе'], ['off', 'Отключены']];
+
+function paidHtml(f) {
+  if (!f.paid) return '<span class="muted">—</span>';
+  const cls = f.paidLeft < 0 ? 'text-danger' : (f.paidLeft <= 7 ? 'text-warning' : '');
+  return '<span class="' + cls + '">' + esc(f.paid) + '</span>' + (f.paidLeft !== null ? ' <span class="small muted">(' + (f.paidLeft < 0 ? 'истекла' : f.paidLeft + ' дн.') + ')</span>' : '');
+}
+
+function viewFamilies(el) {
+  if (famChat) return viewFamily(el);
+  el.innerHTML = '<h5 class="section-title">Семьи</h5>' +
+    '<div class="subnav" id="f-flags"></div>' +
+    '<div class="row g-2 mb-3"><div class="col-12 col-md-6"><div class="input-group shadow-sm"><span class="input-group-text"><i class="bi bi-search"></i></span>' +
+    '<input type="text" class="form-control" id="f-q" placeholder="Название, chat ID, архитектор, тег…" value="' + esc(ff.q) + '"></div></div>' +
+    '<div class="col-4 col-md-2"><select class="form-select" id="f-type"><option value="">Все чаты</option><option value="p">Личные</option><option value="g">Группы</option></select></div>' +
+    '<div class="col-4 col-md-2"><select class="form-select" id="f-tariff"><option value="">Все тарифы</option></select></div>' +
+    '<div class="col-4 col-md-2"><select class="form-select" id="f-sort"><option value="act">По активности</option><option value="created">Новые</option><option value="paid">По оплате</option><option value="name">По имени</option></select></div></div>' +
+    '<div id="f-list">' + skel(2) + '</div>';
+  $('#f-type', el).value = ff.type; $('#f-sort', el).value = ff.sort;
+  let seq = 0, timer = null;
+  const load = () => {
+    const my = ++seq;
+    return api('families.list', { q: ff.q, flag: ff.flag, tariff: ff.tariff, type: ff.type, sort: ff.sort, page: pg.families }).then(d => {
+      if (my !== seq || !el.parentNode) return;
+      pg.families = d.page;
+      $('#f-flags', el).innerHTML = FLAGS.map(f => '<button data-f="' + f[0] + '" class="' + (ff.flag === f[0] ? 'on' : '') + '">' + f[1] + ' (' + (f[0] ? d.counts[f[0]] : d.counts.all) + ')</button>').join('');
+      $$('#f-flags button', el).forEach(b => b.onclick = () => { ff.flag = b.dataset.f; pg.families = 1; load(); });
+      const ts = $('#f-tariff', el);
+      ts.innerHTML = '<option value="">Все тарифы</option>' + Object.keys(d.tariffs).map(k => '<option value="' + esc(k) + '">' + esc(k) + ' (' + d.tariffs[k] + ')</option>').join('');
+      ts.value = ff.tariff;
+      $('#f-list', el).innerHTML = '<div class="small muted mb-2">Найдено: ' + d.total + '</div>' +
+        '<div class="card p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Семья</th><th>Тариф</th><th>Оплачено до</th><th>Активность</th><th class="d-none d-md-table-cell">Участн.</th></tr></thead><tbody>' +
+        (d.items.length ? d.items.map(f => '<tr class="fam-row' + (f.status === 'отключена' ? ' opacity-50' : '') + '" data-chat="' + esc(f.chat) + '">' +
+          '<td><div class="fw-bold">' + (f.group ? '<i class="bi bi-people-fill text-primary me-1"></i>' : '') + esc(f.label || f.chat) + '</div><div class="small muted">' + esc(f.chat) + (f.hasRec ? '' : ' · <span class="text-warning">без записей</span>') + (f.status === 'отключена' ? ' · отключена' : '') + (f.pausedOn ? ' · <span class="text-warning">⏸ ' + esc(f.paused) + '</span>' : '') + '</div></td>' +
+          '<td><span class="badge bg-light text-dark border">' + esc(f.tariff) + '</span></td><td>' + paidHtml(f) + '</td>' +
+          '<td>' + esc(f.act || '—') + (f.idleDays !== null && f.idleDays >= 7 ? '<div class="small text-warning">' + f.idleDays + ' дн. тишины</div>' : '') + '</td>' +
+          '<td class="d-none d-md-table-cell">' + f.members + '</td></tr>').join('') : '<tr><td colspan="5" class="text-center muted py-4">Ничего не найдено</td></tr>') +
+        '</tbody></table></div></div>' + pagerHtml(d.page, d.pages);
+      bindPager($('#f-list', el), d.page, d.pages, n => { pg.families = n; load(); });
+      $$('.fam-row', el).forEach(r => r.onclick = () => { famChat = r.dataset.chat; show(); });
+    }).catch(e => { if (my === seq) fail(e); });
+  };
+  $('#f-q', el).oninput = e => { ff.q = e.target.value.trim(); clearTimeout(timer); timer = setTimeout(() => { pg.families = 1; load(); }, 350); };
+  $('#f-type', el).onchange = e => { ff.type = e.target.value; pg.families = 1; load(); };
+  $('#f-tariff', el).onchange = e => { ff.tariff = e.target.value; pg.families = 1; load(); };
+  $('#f-sort', el).onchange = e => { ff.sort = e.target.value; pg.families = 1; load(); };
+  return load();
+}
+
+function viewFamily(el) {
+  const chat = famChat;
+  return Promise.all([api('families.get', { chat }), FCAT ? Promise.resolve(FCAT) : api('families.catalog')]).then(([f, cat]) => {
+    FCAT = cat;
+    if (!el.parentNode || famChat !== chat) return;
+    const acts = cat.actions.filter(a => a.key === 'note' ? cat.can.note : (a.perm === 'gifts.give' ? cat.can.gift : cat.can.billing));
+    el.innerHTML = '<button class="btn btn-light btn-sm mb-3" id="f-back"><i class="bi bi-arrow-left me-1"></i>Все семьи</button>' +
+      '<div class="card p-4 mb-3 shadow-sm"><div class="d-flex justify-content-between align-items-start gap-2"><div><h4 class="fw-bold mb-1">' + (f.group ? '<i class="bi bi-people-fill text-primary me-1"></i>' : '') + esc(f.label || f.chat) + '</h4>' +
+      '<div class="small muted">' + esc(f.chat) + ' · ' + (f.group ? 'группа' : 'личный чат') + '</div></div>' +
+      '<span class="badge ' + (f.status === 'отключена' ? 'bg-secondary' : f.pausedOn ? 'bg-warning text-dark' : 'bg-success') + ' rounded-pill px-3 py-1">' + (f.pausedOn ? '⏸ пауза ' + esc(f.paused) : esc(f.status)) + '</span></div>' +
+      '<div class="mt-3">' + kv('Тариф', '<b>' + esc(f.tariff) + '</b>') + kv('Оплачено до', paidHtml(f)) + kv('Подключена', esc(f.created || '—')) + kv('Активность', esc(f.act || '—')) +
+      kv('Первая запись', esc(f.first || (f.hasRec ? 'есть' : 'нет'))) + kv('Записей', esc(f.records || '—')) + kv('Язык', esc(f.lang)) + kv('Модель', esc(f.model)) +
+      kv('Подарено дней в этом месяце', esc(f.monthDays)) + (f.email ? kv('Почта', esc(f.email)) : '') + (f.tags ? kv('Теги', esc(f.tags)) : '') +
+      (f.link ? kv('Таблица', '<a href="' + esc(f.link) + '" target="_blank" rel="noopener">открыть</a>') : '') + '</div>' +
+      '<div class="small muted mt-3 mb-1">Участники (' + f.members.length + ')</div><div>' + f.members.map(m => '<span class="chip">' + (m.architect ? '👑 ' : '') + esc(m.name) + ' <span class="muted">' + esc(m.id) + '</span></span>').join('') + '</div>' +
+      (f.note ? '<div class="small muted mt-2 mb-1">Заметки</div><div class="reply-note">' + esc(f.note) + '</div>' : '') +
+      (f.features.length ? '<div class="small muted mt-2 mb-1">Подаренные функции</div><div>' + f.features.map(x => '<span class="chip">' + esc(x.key) + (x.until ? ' до ' + esc(x.until) : ' навсегда') + '</span>').join('') + '</div>' : '') + '</div>' +
+      (acts.length ? '<h5 class="section-title">Изменить</h5><div class="card p-4 mb-3" id="f-form"></div>' : '') +
+      (cat.can.pause && f.status !== 'отключена' ? '<h5 class="section-title">Пауза</h5><div class="card p-4 mb-3" id="f-pause"></div>' : '') +
+      '<h5 class="section-title">История изменений</h5><div class="card p-3 mb-3">' + (f.log.length ? f.log.map(x =>
+        '<div class="kv"><span>' + esc(x.time) + '<br><span class="small">' + esc(x.by) + '</span></span><span class="text-end"><b>' + esc(x.action) + '</b><br><span class="small">' + esc(x.before) + ' → ' + esc(x.after) + '</span>' +
+        '<br><span class="small muted">' + esc(x.mode) + (x.reason ? ' · ' + esc(x.reason) : '') + (x.delivered && x.delivered !== x.mode ? ' · ' + esc(x.delivered) : '') + '</span></span></div>').join('') : '<div class="muted text-center py-2">Изменений ещё не было</div>') + '</div>' +
+      (f.gifts.length ? '<h5 class="section-title">Подарки</h5><div class="card p-3 mb-4">' + f.gifts.map(g => kv(g.from + ' · ' + g.by, esc(g.type) + ': <b>' + esc(g.what) + '</b>' + (g.until ? ' до ' + esc(g.until) : '') + ' <span class="small muted">' + esc(g.status) + '</span>')).join('') + '</div>' : '');
+    $('#f-back', el).onclick = () => { famChat = null; show(); };
+    if (acts.length) famForm($('#f-form', el), f, cat, acts);
+    if ($('#f-pause', el)) pauseForm($('#f-pause', el), f);
+  });
+}
+
+/** Пауза семьи: бот не записывает сообщения, не шлёт отчёты и рассылки. Снимается вручную или сама после даты «до». */
+function pauseForm(box, f) {
+  const on = f.pausedOn;
+  box.innerHTML = '<div class="small muted mb-3">' + (on ? 'Сейчас на паузе: <b>' + esc(f.paused) + '</b>.' : 'На паузе бот не записывает сообщения семьи, не шлёт отчёты и рассылки. /help работает.') + '</div>' +
+    (on ? '' : '<div class="row g-2 mb-3 align-items-center"><div class="col-7"><input type="date" class="form-control" id="z-until"></div>' +
+      '<div class="col-5"><label class="small"><input type="checkbox" class="form-check-input me-1" id="z-forever">бессрочно</label></div></div>') +
+    '<input type="text" maxlength="300" class="form-control mb-3" id="z-reason" placeholder="Причина (обязательно, для журнала)">' +
+    '<label class="small mb-3 d-block"><input type="checkbox" class="form-check-input me-1" id="z-notify" checked>уведомить семью</label>' +
+    '<button class="btn ' + (on ? 'btn-tg' : 'btn-warning') + ' w-100 py-2 fw-bold" id="z-go"><i class="bi ' + (on ? 'bi-play-fill' : 'bi-pause-fill') + ' me-2"></i>' + (on ? 'Возобновить' : 'Приостановить') + '</button>';
+  const fe = $('#z-forever', box), un = $('#z-until', box);
+  if (fe) fe.onchange = () => { un.disabled = fe.checked; };
+  $('#z-go', box).onclick = () => {
+    const reason = $('#z-reason', box).value.trim(), notify = $('#z-notify', box).checked;
+    if (!reason) { toast('Укажите причину', true); return; }
+    const p = { chat: f.chat, reason, notify };
+    if (on) p.resume = true; else if (fe.checked) p.forever = true; else { if (!un.value) { toast('Укажите дату или «бессрочно»', true); return; } p.until = un.value; }
+    const what = on ? 'Возобновить учёт' : 'Приостановить ' + (p.forever ? 'бессрочно' : 'до ' + p.until.split('-').reverse().join('.'));
+    ask(on ? 'Возобновить?' : 'Приостановить?', (f.label || f.chat) + '\n' + what + '\n' + (notify ? 'Семья получит уведомление.' : 'Без уведомления.'), on ? 'Возобновить' : 'Приостановить', !on).then(ok => {
+      if (!ok) return;
+      const b = $('#z-go', box); busy(b, true);
+      api('families.pause', p).then(r => { toast(r.pausedOn ? 'На паузе: ' + r.paused : 'Учёт возобновлён'); STATS = null; show(); }).catch(e => { busy(b, false); fail(e); });
+    });
+  };
+}
+
+// ---------------------------------------------------------------- промокоды
+
+function viewPromo(el) {
+  return api('promo.list').then(d => {
+    if (!el.parentNode) return;
+    const link = c => d.bot ? 'https://t.me/' + d.bot + '?start=promo_' + c : '';
+    const what = x => x.kind === 'tariff' ? 'тариф ' + esc(x.tariffName || x.tariff) + ' на ' + x.days + ' дн.' : '+' + x.days + ' дн.';
+    const item = x => '<div class="card p-3 mb-2"><div class="d-flex justify-content-between align-items-start gap-2"><div>' +
+      '<div class="fw-bold">' + esc(x.code) + ' <span class="badge ' + (x.on && !x.expired ? 'bg-success' : 'bg-secondary') + '">' + (x.expired ? 'истёк' : x.on ? 'активен' : 'выключен') + '</span></div>' +
+      '<div class="small muted">' + what(x) + ' · использовано ' + x.used + (x.limit ? ' / ' + x.limit : ' (без лимита)') + (x.until ? ' · до ' + esc(x.until) : '') + '</div>' +
+      (x.comment ? '<div class="small">' + esc(x.comment) + '</div>' : '') +
+      '<div class="small muted">' + esc(x.by || '') + ' · ' + esc(x.at || '') + '</div></div>' +
+      '<div class="d-flex flex-column gap-1">' + (link(x.code) ? '<button class="btn btn-light btn-sm" data-copy="' + esc(link(x.code)) + '"><i class="bi bi-link-45deg"></i></button>' : '') +
+      '<button class="btn btn-sm ' + (x.on ? 'btn-outline-secondary' : 'btn-outline-success') + '" data-tog="' + esc(x.code) + '" data-on="' + (x.on ? 0 : 1) + '">' + (x.on ? 'Выкл.' : 'Вкл.') + '</button></div></div></div>';
+    el.innerHTML = '<h5 class="section-title">Новый промокод</h5><div class="card p-4 mb-3">' +
+      '<div class="row g-2 mb-2"><div class="col-6"><input class="form-control" id="p-code" maxlength="24" placeholder="КОД (A-Z, 0-9)" style="text-transform:uppercase"></div>' +
+      '<div class="col-6"><select class="form-select" id="p-kind"><option value="days">Дарит дни</option><option value="tariff">Даёт тариф</option></select></div></div>' +
+      '<div class="row g-2 mb-2"><div class="col-6"><input type="number" class="form-control" id="p-days" min="1" max="365" value="7" placeholder="Дней"></div>' +
+      '<div class="col-6"><select class="form-select" id="p-tariff" disabled>' + d.tariffs.map(t => '<option value="' + esc(t.key) + '">' + esc(t.name) + '</option>').join('') + '</select></div></div>' +
+      '<div class="row g-2 mb-2"><div class="col-6"><input type="number" class="form-control" id="p-limit" min="0" max="100000" value="0" placeholder="Лимит"><div class="small muted">лимит, 0 — без лимита</div></div>' +
+      '<div class="col-6"><input type="date" class="form-control" id="p-until"><div class="small muted">действует до (необяз.)</div></div></div>' +
+      '<input class="form-control mb-3" id="p-comment" maxlength="200" placeholder="Комментарий (для кого, акция)">' +
+      '<button class="btn btn-tg w-100 py-2 fw-bold" id="p-go"><i class="bi bi-plus-lg me-2"></i>Создать</button>' +
+      '<div class="small muted mt-2">Семья вводит <b>/promo КОД</b> в боте или открывает ссылку. Одна семья — один раз.</div></div>' +
+      '<h5 class="section-title">Коды</h5>' + (d.items.length ? d.items.map(item).join('') : '<div class="card p-3 mb-3 muted">Пока нет</div>') +
+      '<h5 class="section-title mt-3">Последние использования</h5><div class="card p-3 mb-4">' +
+      (d.uses.length ? d.uses.map(u => '<div class="kv"><span>' + esc(u.code) + ' · ' + esc(u.family) + '<br><span class="small muted">' + esc(u.at) + '</span></span><span class="text-end small">' + esc(u.result) + '</span></div>').join('') : '<span class="muted">Пока нет</span>') + '</div>';
+    const kind = $('#p-kind', el), tar = $('#p-tariff', el);
+    kind.onchange = () => { tar.disabled = kind.value !== 'tariff'; };
+    $$('[data-copy]', el).forEach(b => b.onclick = () => copyText(b.dataset.copy).then(() => toast('Ссылка скопирована')).catch(() => toast(b.dataset.copy)));
+    $$('[data-tog]', el).forEach(b => b.onclick = () => {
+      const on = b.dataset.on === '1';
+      ask(on ? 'Включить код?' : 'Выключить код?', b.dataset.tog, on ? 'Включить' : 'Выключить', !on).then(ok => {
+        if (!ok) return; busy(b, true);
+        api('promo.toggle', { code: b.dataset.tog, on }).then(() => { toast(on ? 'Включён' : 'Выключен'); show(); }).catch(e => { busy(b, false); fail(e); });
+      });
+    });
+    $('#p-go', el).onclick = () => {
+      const p = { code: $('#p-code', el).value.trim().toUpperCase(), kind: kind.value, days: Number($('#p-days', el).value), limit: Number($('#p-limit', el).value || 0),
+        until: $('#p-until', el).value, comment: $('#p-comment', el).value.trim() };
+      if (p.kind === 'tariff') p.tariff = tar.value;
+      if (!/^[A-Z0-9_-]{3,24}$/.test(p.code)) { toast('Код: 3–24 символа A-Z, 0-9, _ -', true); return; }
+      if (!(p.days >= 1 && p.days <= 365 && Math.floor(p.days) === p.days)) { toast('Дней: от 1 до 365', true); return; }
+      if (!(p.limit >= 0 && p.limit <= 100000 && Math.floor(p.limit) === p.limit)) { toast('Лимит: от 0 до 100000', true); return; }
+      const txt = p.code + '\n' + (p.kind === 'tariff' ? 'Тариф ' + tar.options[tar.selectedIndex].text + ' на ' + p.days + ' дн.' : 'Подарок: +' + p.days + ' дн.') +
+        '\nЛимит: ' + (p.limit || 'без лимита') + (p.until ? '\nДо: ' + p.until.split('-').reverse().join('.') : '');
+      ask('Создать промокод?', txt, 'Создать').then(ok => {
+        if (!ok) return; const b = $('#p-go', el); busy(b, true);
+        api('promo.create', p).then(() => { toast('Промокод создан'); show(); }).catch(e => { busy(b, false); fail(e); });
+      });
+    };
+  });
+}
+
+// ---------------------------------------------------------------- приглашения
+
+function viewRefs(el) {
+  return api('referrals.list').then(d => {
+    if (!el.parentNode) return;
+    const r = d.rules, s = d.stats;
+    const tile = (n, t) => '<div class="col-6 col-md-3"><div class="stat-card"><h3 class="mb-0 fw-bold">' + n + '</h3><small class="text-muted mt-1">' + t + '</small></div></div>';
+    const dis = d.canManage ? '' : ' disabled';
+    el.innerHTML = '<h5 class="section-title">Приглашения</h5>' +
+      '<div class="row g-3 mb-3">' + tile(s.total, 'Всего') + tile(s.done, 'Награждено') + tile(s.wait, 'Ждут первой записи') + tile(s.month, 'За этот месяц') + '</div>' +
+      '<div class="card p-3 mb-3 small muted">Семья пишет боту <b>/drug</b> и получает ссылку' + (d.bot ? ' вида t.me/' + esc(d.bot) + '?start=ref_…' : '') +
+        '. Награда — после первой записи новой семьи. Себя пригласить нельзя, засчитываются только новые люди без семьи.</div>' +
+      '<h5 class="section-title">Правила</h5><div class="card p-4 mb-3">' +
+      '<div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" id="r-on"' + (r.on ? ' checked' : '') + dis + '><label class="form-check-label" for="r-on">Награды включены</label></div>' +
+      '<div class="row g-2 mb-3"><div class="col-4"><input type="number" class="form-control" id="r-a" min="0" max="90" value="' + r.inviter + '"' + dis + '><div class="small muted">дней пригласившему</div></div>' +
+      '<div class="col-4"><input type="number" class="form-control" id="r-b" min="0" max="90" value="' + r.invitee + '"' + dis + '><div class="small muted">дней новичку</div></div>' +
+      '<div class="col-4"><input type="number" class="form-control" id="r-cap" min="0" max="1000" value="' + r.cap + '"' + dis + '><div class="small muted">наград в месяц на семью</div></div></div>' +
+      (d.canManage ? '<button class="btn btn-tg w-100 py-2 fw-bold" id="r-save"><i class="bi bi-check2 me-2"></i>Сохранить</button>' : '<div class="small muted">Только просмотр.</div>') + '</div>' +
+      (d.top.length ? '<h5 class="section-title">Лучшие пригласившие</h5><div class="card p-3 mb-3">' + d.top.map(t => kv(t.label || t.chat, '<b>' + t.invited + '</b> <span class="small muted">награждено ' + t.done + '</span>')).join('') + '</div>' : '') +
+      '<h5 class="section-title">Последние</h5><div class="card p-3 mb-4">' +
+      (d.list.length ? d.list.map(x => '<div class="kv"><span>' + esc(x.inviter || x.inviterChat) + ' → ' + esc(x.family || x.familyChat) + '<br><span class="small muted">' + esc(x.at) + '</span></span>' +
+        '<span class="text-end small">' + esc(x.status) + (x.a || x.b ? '<br><span class="muted">' + esc(x.a || '—') + ' / ' + esc(x.b || '—') + '</span>' : '') + '</span></div>').join('') : '<span class="muted">Пока нет</span>') + '</div>';
+    if (!d.canManage) return;
+    $('#r-save', el).onclick = () => {
+      const p = { on: $('#r-on', el).checked, inviter: Number($('#r-a', el).value), invitee: Number($('#r-b', el).value), cap: Number($('#r-cap', el).value) };
+      const okInt = (v, max) => v >= 0 && v <= max && Math.floor(v) === v;
+      if (!okInt(p.inviter, 90) || !okInt(p.invitee, 90)) { toast('Дней: целое от 0 до 90', true); return; }
+      if (!okInt(p.cap, 1000)) { toast('Лимит: целое от 0 до 1000', true); return; }
+      const fmt = x => (x.on ? 'вкл.' : 'выкл.') + ', ' + x.inviter + ' / ' + x.invitee + ' дн., до ' + x.cap + ' в месяц';
+      ask('Сохранить правила?', 'Было: ' + fmt(r) + '\nСтанет: ' + fmt(p), 'Сохранить', true).then(ok => {
+        if (!ok) return; const b = $('#r-save', el); busy(b, true);
+        api('referrals.rules', p).then(() => { toast('Правила сохранены'); show(); }).catch(e => { busy(b, false); fail(e); });
+      });
+    };
+  });
+}
+
+// ---------------------------------------------------------------- бэкапы
+
+let bkQ = '';
+function viewBackups(el) {
+  return api('backups.list', { q: bkQ }).then(d => {
+    if (!el.parentNode) return;
+    const s = d.stats, f = d.family;
+    const tile = (n, t, cls) => '<div class="col-6 col-md-3"><div class="stat-card"><h3 class="mb-0 fw-bold ' + (cls || '') + '">' + n + '</h3><small class="text-muted mt-1">' + t + '</small></div></div>';
+    const item = x => '<div class="kv align-items-center"><span>' + (f ? '' : esc(x.family || x.chat) + '<br>') + '<b>' + esc(x.at) + '</b> <span class="badge ' +
+        (x.kind === 'перед откатом' ? 'bg-warning text-dark' : x.kind === 'вручную' ? 'bg-primary' : x.kind === 'платформа' ? 'bg-dark' : 'bg-secondary') + '">' + esc(x.kind) + '</span>' +
+        '<br><span class="small muted">записей ' + x.rows + ' · ' + esc(x.who) + (x.note ? ' · ' + esc(x.note) : '') + '</span></span><span class="d-flex gap-1">' +
+        (x.url ? '<a class="btn btn-light btn-sm" href="' + esc(x.url) + '" target="_blank" title="Открыть копию"><i class="bi bi-box-arrow-up-right"></i></a>' : '') +
+        (f && d.canRollback && !x.gone && x.kind !== 'платформа' ? '<button class="btn btn-outline-danger btn-sm" data-rb="' + esc(x.id) + '" data-at="' + esc(x.at) + '" data-rows="' + x.rows + '">Откатить</button>' : '') +
+        '</span></div>';
+    el.innerHTML = '<h5 class="section-title">Бэкапы</h5>' +
+      '<div class="row g-3 mb-3">' + tile(s.covered + ' / ' + s.families, 'Семей со снимком за 7 дней') + tile(s.never, 'Ни одного снимка', s.never ? 'text-warning' : '') + tile(s.total, 'Снимков хранится') +
+        tile(s.run ? s.run.done : '—', s.run ? 'Последний ночной проход ' + esc(s.run.at) + (s.run.fails ? ', ошибок ' + s.run.fails : '') : 'Ночной проход ещё не был', s.run && s.run.fails ? 'text-danger' : '') + '</div>' +
+      '<div class="card p-3 mb-3 small muted">Ночью (' + esc(d.hours) + ') бот копирует таблицы семей, где были изменения; на семью хранится ' + d.keep + ' последних снимков. ' +
+        'Копии лежат в папке бота «NZ_Backup/Семьи», семьи их не видят. Откат переписывает листы: ' + d.sheets.map(esc).join(', ') + ' — перед этим автоматически делается снимок «перед откатом», так что откат тоже можно отменить.' +
+        (d.platform ? '<br>Общая копия NZ_ADMIN (раз в сутки, хранится 7): <b>' + esc(d.platform.at) + '</b>' + (d.platform.url ? ' · <a href="' + esc(d.platform.url) + '" target="_blank">открыть</a>' : '') : '') + '</div>' +
+      '<div class="d-flex gap-2 mb-3"><input class="form-control" id="b-q" placeholder="ID чата или название семьи" value="' + esc(bkQ) + '"><button class="btn btn-tg" id="b-find"><i class="bi bi-search"></i></button>' +
+        (bkQ ? '<button class="btn btn-light" id="b-clr"><i class="bi bi-x-lg"></i></button>' : '') + '</div>' +
+      (d.many ? '<div class="card p-3 mb-3">' + (d.many.length ? '<div class="small muted mb-2">Найдено несколько — выберите:</div>' + d.many.map(m => '<a href="#" class="d-block mb-1" data-pick="' + esc(m.chat) + '">' + esc(m.label || m.chat) + ' <span class="muted small">' + esc(m.chat) + '</span></a>').join('') : '<span class="muted">Ничего не найдено</span>') + '</div>' : '') +
+      (f ? '<div class="card p-3 mb-3"><div class="fw-bold">' + esc(f.label || f.chat) + '</div><div class="small muted mb-2">чат ' + esc(f.chat) + ' · записей сейчас ' + f.rows + ' · последний снимок ' + esc(f.last || 'нет') + '</div>' +
+        '<input class="form-control mb-2" id="b-reason" maxlength="200" placeholder="Комментарий к снимку / причина отката">' +
+        '<button class="btn btn-tg w-100 fw-bold" id="b-snap"><i class="bi bi-camera me-2"></i>Сделать снимок сейчас</button></div>' : '') +
+      '<h5 class="section-title">' + (f ? 'Снимки семьи' : 'Последние снимки') + '</h5><div class="card p-3 mb-4">' + (d.items.length ? d.items.map(item).join('') : '<span class="muted">Пока нет</span>') + '</div>';
+    const go = q => { bkQ = q; show(); };
+    $('#b-find', el).onclick = () => go($('#b-q', el).value.trim());
+    $('#b-q', el).onkeydown = e => { if (e.key === 'Enter') go(e.target.value.trim()); };
+    if ($('#b-clr', el)) $('#b-clr', el).onclick = () => go('');
+    $$('[data-pick]', el).forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.pick); });
+    if (!f) return;
+    $('#b-snap', el).onclick = () => {
+      const b = $('#b-snap', el); busy(b, true);
+      api('backups.snap', { chat: f.chat, note: $('#b-reason', el).value.trim() }).then(r => { toast('Снимок сделан: записей ' + r.rows); show(); }).catch(e => { busy(b, false); fail(e); });
+    };
+    $$('[data-rb]', el).forEach(b => b.onclick = () => {
+      const reason = $('#b-reason', el).value.trim();
+      if (reason.length < 3) { toast('Напишите причину отката в поле над кнопкой', true); $('#b-reason', el).focus(); return; }
+      ask('Откатить данные семьи?', (f.label || f.chat) + '\nК снимку от ' + b.dataset.at + ' (записей ' + b.dataset.rows + ', сейчас ' + f.rows + ').\nЛисты: ' + d.sheets.join(', ') + '.\nВсё, что записано после снимка, пропадёт из таблицы; текущее состояние сохранится снимком «перед откатом».\nПричина: ' + reason, 'Откатить', true).then(ok => {
+        if (!ok) return; busy(b, true);
+        api('backups.restore', { chat: f.chat, id: b.dataset.rb, reason, opKey: opKey() }).then(r => { toast('Откат выполнен: записей ' + r.rows); show(); }).catch(e => { busy(b, false); fail(e); });
+      });
+    });
+  });
+}
+
+// ---------------------------------------------------------------- здоровье и нагрузка
+
+/** Открыть карточку семьи из другой вкладки. */
+function openFamily(chat) { resetPages(); tab = 'families'; famChat = String(chat); show(); }
+
+let hlAll = false, hlPage = 1;
+function viewHealth(el) {
+  return api('health.list', { filter: hlAll ? 'all' : '', page: hlPage }).then(d => {
+    if (!el.parentNode) return;
+    const s = d.stats;
+    const tile = (n, t, cls) => '<div class="col-6 col-md-3"><div class="stat-card"><h3 class="mb-0 fw-bold ' + (cls || '') + '">' + n + '</h3><small class="text-muted mt-1">' + t + '</small></div></div>';
+    const lv = ['bg-success', 'bg-warning text-dark', 'bg-danger'], lt = ['в порядке', 'внимание', 'проблема'];
+    const row = x => '<div class="kv align-items-center"><span><a href="#" data-open="' + esc(x.chat) + '" class="fw-bold">' + esc(x.label || x.chat) + '</a> <span class="badge ' + lv[x.lvl] + '">' + lt[x.lvl] + '</span>' +
+      '<br><span class="small muted">записей ' + x.records + (x.act ? ' · последняя активность ' + esc(x.act) : '') + (x.checked ? ' · таблица проверена ' + esc(x.checked) : '') + '</span>' +
+      (x.probs.length ? '<br><span class="small">' + x.probs.map(esc).join(' · ') + '</span>' : '') + '</span>' +
+      (d.canCheck ? '<button class="btn btn-light btn-sm" data-chk="' + esc(x.chat) + '" title="Проверить таблицу сейчас"><i class="bi bi-arrow-repeat"></i></button>' : '') + '</div>';
+    el.innerHTML = '<h5 class="section-title">Здоровье семей</h5>' +
+      '<div class="row g-3 mb-3">' + tile(s.ok + ' / ' + s.families, 'В порядке') + tile(s.bad, 'Проблемы', s.bad ? 'text-danger' : '') + tile(s.warn, 'Внимание', s.warn ? 'text-warning' : '') +
+        tile(s.tableBad, 'Таблица недоступна', s.tableBad ? 'text-danger' : '') + tile(s.errors, 'Ошибок за 7 дней', s.errors ? 'text-warning' : '') + tile(s.reconBad, 'Сверка не сошлась', s.reconBad ? 'text-warning' : '') +
+        tile(s.unchecked, 'Ещё не проверялись') + tile(d.run ? d.run.done + ' / ' + d.run.total : '—', d.run ? 'Ночная проверка ' + esc(d.run.at) : 'Ночной проверки ещё не было') + '</div>' +
+      '<div class="card p-3 mb-3 small muted">Каждую ночь после 5:00 бот открывает таблицу каждой семьи и проверяет лист записей. Ошибки обработки сообщений и ночных задач пишутся в лист «Ошибки» NZ_ADMIN, сверки с банком — в «Сверки». Нажмите на семью — откроется её карточка.</div>' +
+      '<div class="subnav"><button data-hf="0" class="' + (hlAll ? '' : 'on') + '">С проблемами</button><button data-hf="1" class="' + (hlAll ? 'on' : '') + '">Все семьи</button></div>' +
+      '<div class="card p-3 mb-3">' + (d.items.length ? d.items.map(row).join('') : '<span class="muted">' + (hlAll ? 'Семей нет' : 'Проблем не найдено 🎉') + '</span>') + '</div>' + pagerHtml(d.page, d.pages) +
+      '<h5 class="section-title">Последние ошибки</h5><div class="card p-3 mb-3">' + (d.errors.length ? d.errors.map(x => '<div class="kv"><span><b>' + esc(x.at) + '</b> · ' + esc(x.where) +
+        (x.chat ? ' · <a href="#" data-open="' + esc(x.chat) + '">' + esc(x.family || x.chat) + '</a>' : '') + '<br><span class="small muted">' + esc(x.text) + '</span></span></div>').join('') : '<span class="muted">За 7 дней ошибок нет</span>') + '</div>' +
+      '<h5 class="section-title">Сверки с банком</h5><div class="card p-3 mb-4">' + (d.recons.length ? d.recons.map(x => '<div class="kv"><span><b>' + esc(x.at) + '</b> · <a href="#" data-open="' + esc(x.chat) + '">' + esc(x.family || x.chat) + '</a>' +
+        '<br><span class="small muted">ожидалось ' + x.exp + ', в банке ' + x.fact + ', разница ' + x.diff + ' (допуск ' + x.tol + ')</span></span><span class="badge ' + (x.ok ? 'bg-success' : 'bg-warning text-dark') + '">' + (x.ok ? 'сошлось' : 'расхождение') + '</span></div>').join('') : '<span class="muted">За 30 дней сверок не было</span>') + '</div>';
+    $$('[data-hf]', el).forEach(b => b.onclick = () => { hlAll = b.dataset.hf === '1'; hlPage = 1; show(); });
+    bindPager(el, d.page, d.pages, n => { hlPage = n; show(); });
+    $$('[data-open]', el).forEach(a => a.onclick = e => { e.preventDefault(); if (can('families.view')) openFamily(a.dataset.open); else toast('Нет права смотреть семьи', true); });
+    $$('[data-chk]', el).forEach(b => b.onclick = () => {
+      busy(b, true);
+      api('health.check', { chat: b.dataset.chk }).then(r => { toast(r.ok ? 'Таблица открывается, записей ' + r.rows : 'Таблица недоступна: ' + r.error, !r.ok); show(); }).catch(e => { busy(b, false); fail(e); });
+    });
+  });
+}
+
+function viewLoad(el) {
+  return api('load.stats').then(d => {
+    if (!el.parentNode) return;
+    const t = d.today || { posts: 0, avg: 0, max: 0, tg: 0, err: 0, trigMin: 0, trigRuns: 0 }, q = d.quota;
+    const pct = (v, m) => Math.min(100, Math.round(v / m * 100));
+    const bar = (title, v, m, unit) => { const p = pct(v, m); return '<div class="mb-3"><div class="d-flex justify-content-between small"><span>' + title + '</span><b>' + v + ' / ' + m + (unit || '') + ' · ' + p + '%</b></div>' +
+      '<div class="progress" style="height:8px"><div class="progress-bar ' + (p >= 80 ? 'bg-danger' : p >= 60 ? 'bg-warning' : 'bg-success') + '" style="width:' + p + '%"></div></div></div>'; };
+    const tile = (n, tt, cls) => '<div class="col-6 col-md-3"><div class="stat-card"><h3 class="mb-0 fw-bold ' + (cls || '') + '">' + n + '</h3><small class="text-muted mt-1">' + tt + '</small></div></div>';
+    const maxP = Math.max(1, ...d.hours.map(h => h.posts));
+    el.innerHTML = '<h5 class="section-title">Нагрузка Apps Script</h5>' +
+      (d.hints.length ? '<div class="card p-3 mb-3 border-start border-4 border-warning">' + d.hints.map(h => '<div class="mb-1">⚠️ ' + esc(h) + '</div>').join('') + '</div>' : '') +
+      '<div class="row g-3 mb-3">' + tile(t.posts, 'Сообщений сегодня') + tile(t.avg + ' мс', 'Средний ответ', t.avg > 4000 ? 'text-danger' : '') + tile(t.max + ' мс', 'Самый долгий') + tile(t.err, 'Ошибок сегодня', t.err ? 'text-warning' : '') + '</div>' +
+      '<h5 class="section-title">Квоты на сегодня</h5><div class="card p-3 mb-3">' + bar('Вызовы Telegram (из квоты внешних запросов)', t.tg, q.fetch) + bar('Время триггеров', t.trigMin, q.trigMin, ' мин') + bar('Триггеров поставлено', d.trigTotal, q.triggers) +
+        '<div class="small muted">Квоты обычного аккаунта Google. Внешние запросы считают и ИИ, и чеки — здесь видны только вызовы Telegram. Счётчики приблизительные: одновременные обращения могут не попасть в подсчёт.</div></div>' +
+      '<h5 class="section-title">Последние 24 часа</h5><div class="card p-3 mb-3">' + (d.hours.length ? '<div class="d-flex align-items-end gap-1" style="height:90px">' + d.hours.map(h => '<div title="' + h.h + ':00 — ' + h.posts + ' сообщ., ' + h.avg + ' мс, Telegram ' + h.tg + '" style="flex:1;background:var(--tg-theme-button-color,#2481cc);opacity:.8;border-radius:3px 3px 0 0;height:' + Math.max(2, Math.round(h.posts / maxP * 90)) + 'px"></div>').join('') + '</div>' +
+        '<div class="d-flex justify-content-between small muted mt-1"><span>' + esc(d.hours[0].h) + ':00</span><span>' + esc(d.hours[d.hours.length - 1].h) + ':00</span></div>' : '<span class="muted">Данные появятся через час после выкладки</span>') + '</div>' +
+      '<h5 class="section-title">По дням</h5><div class="card p-3 mb-3" style="overflow-x:auto"><table class="table table-sm small mb-0"><thead><tr><th>День</th><th>Сообщ.</th><th>Ср. мс</th><th>Telegram</th><th>Ошибок</th><th>Триггеры, мин</th></tr></thead><tbody>' +
+        (d.daily.length ? d.daily.slice().reverse().map(x => '<tr><td>' + esc(x.day) + '</td><td>' + x.posts + '</td><td>' + x.avg + '</td><td>' + x.tg + '</td><td>' + x.err + '</td><td>' + x.trigMin + '</td></tr>').join('') : '<tr><td colspan="6" class="muted">Пока нет</td></tr>') + '</tbody></table></div>' +
+      '<h5 class="section-title">Триггеры</h5><div class="card p-3 mb-3">' + (d.triggers.length ? d.triggers.map(x => '<div class="kv"><span>' + esc(x.name) + '</span><b>' + x.n + '</b></div>').join('') : '<span class="muted">Нет</span>') + '</div>' +
+      (d.perf.length ? '<h5 class="section-title">Последние обращения</h5><div class="card p-3 mb-3 small">' + d.perf.map(x => '<div class="mb-1">' + esc(typeof x === 'string' ? x : JSON.stringify(x)) + '</div>').join('') + '</div>' : '') +
+      (d.lastError ? '<div class="card p-3 mb-4 small"><b>Последняя ошибка бота:</b> ' + esc(d.lastError) + '</div>' : '');
+  });
+}
+
+// ---------------------------------------------------------------- настройки
+
+function viewConfig(el) {
+  return api('config.list').then(d => {
+    if (!el.parentNode) return;
+    const groups = [];
+    d.items.forEach(x => { let g = groups.find(y => y.g === x.g); if (!g) groups.push(g = { g: x.g, items: [] }); g.items.push(x); });
+    const fmt = v => typeof v === 'boolean' ? (v ? 'да' : 'нет') : String(v);
+    const field = x => {
+      const dis = d.canEdit ? '' : ' disabled';
+      const input = x.type === 'bool'
+        ? '<div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" data-k="' + x.key + '"' + (x.value ? ' checked' : '') + dis + '></div>'
+        : '<input type="number" class="form-control form-control-sm" style="max-width:130px" data-k="' + x.key + '" value="' + esc(x.value) + '" min="' + x.min + '" max="' + x.max + '"' + (x.type === 'num' ? ' step="any"' : ' step="1"') + dis + '>';
+      return '<div class="kv align-items-center"><span>' + esc(x.t) + (x.changed ? ' <span class="badge bg-warning text-dark">изменено</span>' : '') +
+        '<br><span class="small muted">по умолчанию: ' + esc(fmt(x.def)) + (x.type !== 'bool' ? ' · ' + x.min + '–' + x.max : '') + '</span>' +
+        (x.changed && d.canEdit ? ' <a href="#" class="small" data-reset="' + x.key + '">сбросить</a>' : '') + '</span><span>' + input + '</span></div>';
+    };
+    el.innerHTML = '<h5 class="section-title">Настройки платформы</h5>' +
+      '<div class="small muted mb-3">Общие для всех семей. Новое значение действует с ближайшего сообщения.' + (d.canEdit ? '' : ' Только просмотр.') + '</div>' +
+      groups.map(g => '<h6 class="fw-bold mt-3">' + esc(g.g) + '</h6><div class="card p-3 mb-2">' + g.items.map(field).join('') + '</div>').join('') +
+      (d.canEdit ? '<button class="btn btn-tg w-100 py-2 fw-bold mt-3 mb-4" id="c-save"><i class="bi bi-check2 me-2"></i>Сохранить</button>' : '');
+    if (!d.canEdit) return;
+    const byKey = {}; d.items.forEach(x => { byKey[x.key] = x; });
+    const save = changes => {
+      const keys = Object.keys(changes);
+      if (!keys.length) { toast('Изменений нет'); return; }
+      const lines = keys.map(k => byKey[k].t + ': ' + fmt(byKey[k].value) + ' → ' + (changes[k] === null ? fmt(byKey[k].def) + ' (по умолчанию)' : fmt(changes[k])));
+      ask('Сохранить настройки?', lines.join('\n'), 'Сохранить', true).then(ok => {
+        if (!ok) return;
+        const b = $('#c-save', el); busy(b, true);
+        api('config.save', { changes }).then(r => { toast(r.saved.length ? 'Сохранено: ' + r.saved.length : 'Без изменений'); show(); }).catch(e => { busy(b, false); fail(e); });
+      });
+    };
+    $$('[data-reset]', el).forEach(a => { a.onclick = e => { e.preventDefault(); save({ [a.dataset.reset]: null }); }; });
+    $('#c-save', el).onclick = () => {
+      const changes = {};
+      for (const i of $$('[data-k]', el)) {
+        const x = byKey[i.dataset.k];
+        if (x.type === 'bool') { if (i.checked !== !!x.value) changes[x.key] = i.checked; continue; }
+        if (i.value.trim() === '') { toast(x.t + ': пусто', true); return; }
+        const v = Number(i.value);
+        if (!isFinite(v) || v < x.min || v > x.max || (x.type === 'int' && Math.floor(v) !== v)) { toast(x.t + ': ' + (x.type === 'int' ? 'целое ' : '') + 'от ' + x.min + ' до ' + x.max, true); return; }
+        if (v !== Number(x.value)) changes[x.key] = v;
+      }
+      save(changes);
+    };
+  });
+}
+
+/** Форма изменения: действие → параметры → причина (шаблон) → голос → уведомлять ли. Проверки — на сервере (fmApply_). */
+function famForm(box, f, cat, acts) {
+  const opt = (v, t) => '<option value="' + esc(v) + '">' + esc(t) + '</option>';
+  box.innerHTML = '<label class="form-label small muted">Действие</label><select class="form-select mb-3" id="a-act">' + acts.map(a => opt(a.key, a.title)).join('') + '</select>' +
+    '<div id="a-params"></div>' +
+    '<div id="a-notify-box"><label class="form-label small muted">Причина (текст уведомления семье)</label><select class="form-select mb-3" id="a-reason"></select>' +
+    '<div class="row g-2 mb-3"><div class="col-6"><select class="form-select" id="a-voice">' + opt('', 'Голос по шаблону') + opt('cat', 'От кота') + opt('lead', 'От руководителя') + '</select></div>' +
+    (cat.can.urgent ? '<div class="col-6 d-flex align-items-center"><label class="small"><input type="checkbox" class="form-check-input me-1" id="a-urgent">срочно (и ночью)</label></div>' : '') + '</div>' +
+    '<textarea class="form-control mb-3" id="a-comment" rows="2" placeholder="Комментарий (для «Другое» — свой текст семье)"></textarea></div>' +
+    (cat.can.silent ? '<label class="small mb-3 d-block"><input type="checkbox" class="form-check-input me-1" id="a-silent">без уведомления семье</label>' : '') +
+    (cat.limits.lead ? '' : '<div class="small muted mb-3">Лимит: до ' + cat.limits.once + ' дней за раз и ' + cat.limits.month + ' в месяц на семью (уже ' + f.monthDays + ').</div>') +
+    '<button class="btn btn-tg w-100 py-2 fw-bold" id="a-go"><i class="bi bi-check2 me-2"></i>Применить</button>';
+  const sel = $('#a-act', box), params = $('#a-params', box);
+  const draw = () => {
+    const a = acts.find(x => x.key === sel.value);
+    let h = '';
+    if (a.key === 'gift_days' || a.key === 'extend_trial') h = '<input type="number" min="1" max="365" class="form-control mb-3" id="p-days" placeholder="Дней" value="7">';
+    else if (a.key === 'gift_feature') h = '<select class="form-select mb-2" id="p-feature">' + cat.features.map(x => opt(x.key, x.name)).join('') + '</select><input type="number" min="1" max="365" class="form-control mb-3" id="p-days" placeholder="Дней (пусто — навсегда)">';
+    else if (a.key === 'revoke_feature') h = '<select class="form-select mb-3" id="p-feature">' + (f.features.length ? f.features.map(x => opt(x.key, x.key)).join('') : cat.features.map(x => opt(x.key, x.name)).join('')) + '</select>';
+    else if (a.key === 'set_tariff') h = '<select class="form-select mb-2" id="p-tariff">' + cat.tariffs.map(x => opt(x.key, x.name)).join('') + '</select><input type="number" min="1" max="365" class="form-control mb-3" id="p-days" placeholder="На сколько дней" value="30">';
+    else if (a.key === 'set_lang') h = '<select class="form-select mb-3" id="p-lang">' + opt('ru', 'Русский') + opt('uz', 'Узбекский') + opt('en', 'Английский') + '</select>';
+    else if (a.key === 'note') h = '<textarea class="form-control mb-3" id="p-text" rows="3" placeholder="Заметка (семья её не увидит)"></textarea>';
+    params.innerHTML = h;
+    const tpls = cat.templates.filter(t => t.acts.indexOf('любое') >= 0 || t.acts.indexOf(a.key) >= 0);
+    $('#a-reason', box).innerHTML = tpls.map(t => opt(t.key, t.name)).join('');
+    if (tpls.some(t => t.key === a.reason)) $('#a-reason', box).value = a.reason;
+    $('#a-notify-box', box).style.display = a.silentOnly ? 'none' : '';
+  };
+  sel.onchange = draw; draw();
+  const silent = $('#a-silent', box); if (silent) silent.onchange = () => { $('#a-notify-box', box).style.display = silent.checked ? 'none' : ''; };
+  const key = opKey();
+  $('#a-go', box).onclick = () => {
+    const a = acts.find(x => x.key === sel.value), v = id => { const i = $('#' + id, box); return i ? i.value.trim() : ''; };
+    const p = {};
+    ['days', 'feature', 'tariff', 'lang', 'text'].forEach(k => { const x = v('p-' + k); if (x) p[k] = x; });
+    const notify = !a.silentOnly && !(silent && silent.checked);
+    const payload = { chat: f.chat, action: a.key, params: p, notify, reason: notify ? v('a-reason') : '', voice: v('a-voice'), comment: v('a-comment'),
+      urgent: !!($('#a-urgent', box) && $('#a-urgent', box).checked), opKey: key };
+    const what = a.title + (p.days ? ', ' + p.days + ' дн.' : '') + (p.feature ? ', ' + p.feature : '') + (p.tariff ? ', ' + p.tariff : '') + (p.lang ? ', ' + p.lang : '');
+    ask('Применить?', (f.label || f.chat) + '\n' + what + '\n' + (notify ? 'Семья получит уведомление.' : 'Без уведомления.'), 'Применить').then(ok => {
+      if (!ok) return;
+      const b = $('#a-go', box); busy(b, true);
+      api('families.apply', payload).then(r => { toast(r.duplicate ? 'Уже сделано раньше' : 'Готово: ' + r.after); STATS = null; show(); }).catch(e => { busy(b, false); fail(e); });
+    });
+  };
+}
+
+// ---------------------------------------------------------------- рассылки
+
+const BC_SEGS = [['zero', 'Ничего не записали', 'часов с подключения'], ['idle', 'Замолчали', 'дней тишины'], ['all', 'Все активные', '']];
+
+function viewBroadcasts(el) {
+  return api('broadcasts.list', { page: pg.broadcasts }).then(d => {
+    pg.broadcasts = d.page;
+    const a = d.active, k = d.activeCounts;
+    el.innerHTML = '<h5 class="section-title">Рассылки</h5>' +
+      (a ? '<div class="card p-4 mb-4 border-start border-4 border-primary shadow-sm"><div class="d-flex justify-content-between"><b>Идёт: ' + esc(a.id) + '</b><span class="badge bg-primary rounded-pill">' + esc(a.status) + '</span></div>' +
+        '<div class="small muted mt-1">' + esc(a.seg) + '</div><div class="progress my-3" style="height:8px"><div class="progress-bar" style="width:' + (k.total ? Math.round((k.total - k.wait) / k.total * 100) : 0) + '%"></div></div>' +
+        '<div class="small">Всего ' + k.total + ' · доставлено <b>' + k.sent + '</b> · заблок. ' + k.blocked + ' · ошибки ' + k.err + ' · пропущено ' + k.skip + ' · ждут ' + k.wait + '</div>' +
+        '<div class="d-flex gap-2 mt-3"><button class="btn btn-light btn-sm" id="b-refresh"><i class="bi bi-arrow-clockwise"></i> Обновить</button>' +
+        (d.canSend ? '<button class="btn btn-outline-danger btn-sm" id="b-stop"><i class="bi bi-stop-circle"></i> Остановить</button>' : '') + '</div></div>' : '') +
+      '<h5 class="section-title">Новая рассылка</h5><div class="card p-4 mb-4">' +
+      '<div class="subnav" id="b-seg">' + BC_SEGS.map((s, i) => '<button data-s="' + s[0] + '" class="' + (i === 0 ? 'on' : '') + '">' + s[1] + '</button>').join('') + '</div>' +
+      '<div class="row g-2 mb-3"><div class="col-4"><input type="number" min="0" class="form-control" id="b-n" placeholder="3"><div class="small muted mt-1" id="b-n-hint"></div></div>' +
+      '<div class="col-4"><select class="form-select" id="b-lang"><option value="">Все языки</option><option value="ru">ru</option><option value="uz">uz</option><option value="en">en</option></select></div>' +
+      '<div class="col-4"><select class="form-select" id="b-kind"><option value="p">Личные</option><option value="g">Группы</option><option value="pg">Личные и группы</option></select></div></div>' +
+      '<div class="subnav" id="b-type"><button data-t="custom" class="on">Свой текст</button><button data-t="survey">Опрос «что помешало?»</button></div>' +
+      '<textarea class="form-control mb-1" id="b-text" rows="4" maxlength="3000" placeholder="Текст рассылки. {name} — имя получателя."></textarea><div class="small muted mb-3" id="b-text-hint">Без разметки. Внизу добавится подпись и кнопка «Ответить».</div>' +
+      '<button class="btn btn-outline-primary w-100 mb-3" id="b-preview"><i class="bi bi-eye me-2"></i>Посчитать и показать</button><div id="b-pv"></div>' +
+      '<div class="small muted">Ночью (22:00 – 8:30 в будни, 9:30 в выходные) бот не пишет, одному чату — не чаще раза в сутки, отписавшиеся пропускаются.</div></div>' +
+      '<h5 class="section-title">История</h5>' +
+      (d.items.length ? '<div class="card p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Рассылка</th><th>Статус</th><th>Доставлено</th></tr></thead><tbody>' +
+        d.items.map(c => '<tr class="fam-row" data-bid="' + esc(c.id) + '"><td><div class="fw-bold">' + esc(c.id) + '</div><div class="small muted">' + esc(c.created) + ' · ' + esc(c.seg) + '</div>' +
+          '<div class="small text-truncate" style="max-width:340px">' + esc(c.kind === 'survey' ? 'Опрос' : (c.kind === 'gift' ? 'Премиум в подарок' : c.text)) + '</div></td>' +
+          '<td><span class="badge bg-light text-dark border">' + esc(c.status) + '</span></td><td><b>' + c.sent + '</b> / ' + c.total + '</td></tr>').join('') + '</tbody></table></div></div>' + pagerHtml(d.page, d.pages)
+        : '<div class="card p-4 text-center muted">Рассылок ещё не было</div>');
+    let seg = 'zero', kind = 'custom';
+    const hint = () => { const s = BC_SEGS.find(x => x[0] === seg); $('#b-n', el).placeholder = seg === 'zero' ? '3' : (seg === 'idle' ? '5' : '—'); $('#b-n', el).disabled = seg === 'all'; $('#b-n-hint', el).textContent = s[2]; $('#b-pv', el).innerHTML = ''; };
+    hint();
+    $$('#b-seg button', el).forEach(b => b.onclick = () => { seg = b.dataset.s; $$('#b-seg button', el).forEach(x => x.classList.toggle('on', x === b)); hint(); });
+    $$('#b-type button', el).forEach(b => b.onclick = () => { kind = b.dataset.t; $$('#b-type button', el).forEach(x => x.classList.toggle('on', x === b)); $('#b-text', el).style.display = $('#b-text-hint', el).style.display = kind === 'custom' ? '' : 'none'; $('#b-pv', el).innerHTML = ''; });
+    const draft = () => ({ seg: { key: seg, n: Number($('#b-n', el).value) || 0, lang: $('#b-lang', el).value, kind: $('#b-kind', el).value }, kind, text: $('#b-text', el).value.trim() });
+    $('#b-preview', el).onclick = () => {
+      const b = $('#b-preview', el), dr = draft(); busy(b, true);
+      api('broadcasts.preview', dr).then(r => {
+        busy(b, false);
+        const langs = Object.keys(r.langs).map(x => x + ': ' + r.langs[x]).join(' · ');
+        $('#b-pv', el).innerHTML = '<div class="reply-note mb-2"><b>' + esc(r.segName) + '</b><br>Получат: <b>' + r.count + '</b>' + (r.off ? ' (отписались: ' + r.off + ')' : '') + (langs ? '<br><span class="small">' + esc(langs) + '</span>' : '') +
+          (r.quiet ? '<br><span class="small text-warning">Сейчас ночь — отправка начнётся утром.</span>' : '') + '</div>' +
+          '<div class="small muted mb-1">Так увидит человек' + (kind === 'survey' ? ' (на своём языке)' : '') + ':</div><div class="msg-bubble">' + esc(r.sample) + '</div>' +
+          (d.canSend && r.count ? '<button class="btn btn-tg w-100 py-2 fw-bold mb-3" id="b-start"><i class="bi bi-send me-2"></i>Отправить ' + r.count + '</button>' : (r.count ? '<div class="small muted mb-3">У вашей роли нет права отправлять.</div>' : '<div class="small muted mb-3">В сегменте никого нет.</div>'));
+        const go = $('#b-start', el);
+        if (go) go.onclick = () => ask('Запустить рассылку?', r.segName + '\nПолучат: ' + r.count + '\nОтменить уже ушедшие сообщения нельзя.', 'Отправить ' + r.count, true).then(ok => {
+          if (!ok) return; busy(go, true);
+          api('broadcasts.start', dr).then(x => { toast(x.msg); show(); }).catch(e => { busy(go, false); fail(e); });
+        });
+      }).catch(e => { busy(b, false); fail(e); });
+    };
+    const rf = $('#b-refresh', el); if (rf) rf.onclick = () => show();
+    const st = $('#b-stop', el); if (st) st.onclick = () => ask('Остановить рассылку?', 'Что успело уйти — ушло. Остальные не получат.', 'Остановить', true).then(ok => ok && api('broadcasts.stop').then(x => { toast(x.msg); show(); }).catch(fail));
+    bindPager(el, d.page, d.pages, n => { pg.broadcasts = n; show(); });
+    $$('[data-bid]', el).forEach(r => r.onclick = () => bcReport(r.dataset.bid));
+  });
+}
+
+function bcReport(id) {
+  const box = sheet('Рассылка ' + id, skel(1));
+  api('broadcasts.report', { id }).then(r => {
+    const c = r.camp, k = r.counts;
+    const opts = Object.keys(r.opts).sort((a, b) => r.opts[b] - r.opts[a]);
+    box.innerHTML = '<div>' + kv('Сегмент', esc(c.seg)) + kv('Статус', '<b>' + esc(c.status) + '</b>') + kv('Создана', esc(c.created)) + kv('Конец', esc(c.ended || '—')) +
+      kv('Получателей', k.total) + kv('Доставлено', '<b>' + k.sent + '</b>') + kv('Заблокировали бота', k.blocked) + kv('Ошибки', k.err) + kv('Пропущено', k.skip) + kv('Ждут', k.wait) +
+      kv('Ответили', '<b>' + r.answered + '</b>' + (k.sent ? ' (' + Math.round(r.answered / k.sent * 100) + '%)' : '')) +
+      (r.converted !== null ? kv('Сделали первую запись', '<b>' + r.converted + '</b>' + (k.sent ? ' (' + Math.round(r.converted / k.sent * 100) + '%)' : '')) : '') + '</div>' +
+      (c.text ? '<div class="small muted mt-3 mb-1">Текст</div><div class="msg-bubble">' + esc(c.text) + '</div>' : '') +
+      (opts.length ? '<div class="small muted mt-3 mb-1">Ответы кнопками</div>' + opts.map(o => kv(o, '<b>' + r.opts[o] + '</b>')).join('') : '') +
+      (r.texts.length ? '<div class="small muted mt-3 mb-1">Ответы текстом (' + r.texts.length + ')</div>' + r.texts.map(t => '<div class="reply-note mb-2"><b>' + esc(t.who) + '</b> <span class="small muted">' + esc(t.t) + '</span><br>' + esc(t.text) + '</div>').join('') : '');
+  }).catch(e => { $('#dlg-root').innerHTML = ''; fail(e); });
+}
+
+// ---------------------------------------------------------------- поддержка (обращения из бота)
+
+function ticketCard(t, d) {
+  const open = t.status === 'открыт', closed = t.status === 'закрыт';
+  const reply = !closed && d.canReply
+    ? '<hr class="my-3 text-muted opacity-25"><textarea class="form-control mb-3 t-reply" rows="3" placeholder="Напишите ответ пользователю…"></textarea>' +
+      '<div class="d-flex gap-2 flex-wrap"><button class="btn btn-tg flex-grow-1 py-2 fw-bold" data-act="reply"><i class="bi bi-send me-2"></i>Ответить</button>' +
+      (d.canClose ? '<button class="btn btn-outline-success py-2" data-act="reply-close" title="Ответить и закрыть"><i class="bi bi-check2-all me-1"></i>и закрыть</button>' +
+        '<button class="btn btn-outline-danger py-2" data-act="close" title="Закрыть без ответа"><i class="bi bi-x-circle"></i></button>' : '') + '</div>'
+    : (closed ? '' : '<div class="small muted mt-3">У вашей роли нет права отвечать.</div>');
+  return '<div class="card p-4 mb-4 border-start border-4 ' + (closed ? 'border-secondary' : (open ? 'border-danger' : 'border-warning')) + ' shadow-sm" data-tid="' + esc(t.id) + '">' +
+    '<div class="d-flex justify-content-between align-items-center mb-3"><span class="badge ' + (closed ? 'bg-secondary' : (open ? 'bg-danger' : 'bg-warning text-dark')) + ' rounded-pill px-3 py-1">' + esc(t.status) + '</span>' +
+    '<small class="text-muted fw-bold">' + esc(t.time) + '</small></div>' +
+    '<div class="d-flex justify-content-between align-items-center gap-2 mb-1"><h6 class="fw-bold mb-0">' + esc(t.famName) + '</h6>' +
+      (t.famId && can('families.view') ? '<button class="btn btn-light btn-sm" data-fam="' + esc(t.famId) + '"><i class="bi bi-people me-1"></i>Семья</button>' : '') + '</div>' +
+    '<div class="small muted">' + (t.group ? 'группа' : 'личная переписка') + (t.author ? ' · ' + esc(t.author) : '') + '</div>' +
+    '<div class="msg-bubble mt-3">' + esc(t.text) + '</div>' +
+    (t.reply ? '<div class="reply-note mt-2"><b>' + esc(t.by) + ':</b> ' + esc(t.reply) + '</div>' : '') + reply + '</div>';
+}
+
+function viewTickets(el) {
+  return api('tickets.list', { filter: tfilter, page: pg.tickets }).then(d => {
+    pg.tickets = d.page; setBadge(d.counts.open);
+    el.innerHTML = '<h5 class="section-title">Обращения в поддержку</h5>' +
+      '<div class="subnav"><button data-f="open" class="' + (tfilter === 'open' ? 'on' : '') + '">Открытые (' + (d.counts.open + d.counts.work) + ')</button>' +
+      '<button data-f="closed" class="' + (tfilter === 'closed' ? 'on' : '') + '">Закрытые (' + d.counts.closed + ')</button></div>' +
+      (d.tickets.length ? d.tickets.map(t => ticketCard(t, d)).join('') :
+        '<div class="card p-4 text-center text-muted">' + (tfilter === 'open' ? 'Новых обращений нет. Вы свободны! 🎉' : 'Закрытых обращений пока нет.') + '</div>') + pagerHtml(d.page, d.pages);
+    $$('.subnav button', el).forEach(b => b.onclick = () => { tfilter = b.dataset.f; pg.tickets = 1; show(); });
+    bindPager(el, d.page, d.pages, n => { pg.tickets = n; show(); });
+    $$('[data-fam]', el).forEach(b => b.onclick = () => openFamily(b.dataset.fam));
+    $$('[data-tid]', el).forEach(card => {
+      const id = card.dataset.tid;
+      const send = (close, btn) => {
+        const text = $('.t-reply', card).value.trim();
+        if (!text) { toast('Введите текст ответа', true); return; }
+        busy(btn, true);
+        api('tickets.reply', { id, text, close }).then(() => { toast(close ? 'Ответ отправлен, обращение закрыто' : 'Ответ отправлен'); show(); }).catch(e => { busy(btn, false); fail(e); });
+      };
+      const bind = (act, fn) => { const b = $('[data-act="' + act + '"]', card); if (b) b.onclick = () => fn(b); };
+      bind('reply', b => send(false, b));
+      bind('reply-close', b => send(true, b));
+      bind('close', b => ask('Закрыть без ответа?', 'Человек ничего не получит.', 'Закрыть', true).then(ok => ok && api('tickets.close', { id }).then(() => { toast('Обращение закрыто'); show(); }).catch(fail)));
+    });
+  });
+}
+
+// ---------------------------------------------------------------- словарь (сила толпы)
+
+function viewDict(el) {
+  return api('dict.list', { page: pg.dict }).then(d => {
+    const cand = d.candidates || [], c = cand[0], canMod = can('dict.moderate');
+    pg.dict = d.page;
+    el.innerHTML = '<h5 class="section-title">Сила толпы' + (d.candidatesTotal ? ' <span class="badge bg-primary rounded-pill ms-2">' + d.candidatesTotal + '</span>' : '') + '</h5>' +
+      (c ? '<div class="card p-4 mb-5 shadow-sm text-center"><span class="badge bg-secondary mb-3 px-3 py-1 rounded-pill">Предложили семей: ' + esc(c.total) + '</span>' +
+        '<h2 class="fw-bolder my-3" style="word-break:break-word">«' + esc(c.word) + '»</h2>' +
+        '<div class="fw-medium text-primary mb-4 fs-5">В группу: ' + esc(c.group) + ' <span class="muted">(согласие ' + esc(c.agree) + ')</span></div>' +
+        (canMod ? '<div class="d-flex justify-content-center mt-2"><button class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width:70px;height:70px;margin:0 14px" data-mod="no" title="Отклонить"><i class="bi bi-x-lg fs-3"></i></button>' +
+          '<button class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-lg" style="width:70px;height:70px;margin:0 14px" data-mod="ok" title="В общий словарь"><i class="bi bi-check-lg fs-3 text-white"></i></button></div>'
+          : '<div class="small muted">У вашей роли нет права решать.</div>') + '</div>'
+        : '<div class="card p-4 text-center text-muted mb-5">Новых слов от пользователей нет.</div>') +
+      '<h5 class="section-title">Общий словарь <span class="muted fw-normal fs-6">(всего ' + d.all + ')</span></h5>' +
+      '<div class="input-group mb-3 shadow-sm"><span class="input-group-text"><i class="bi bi-search"></i></span><input type="text" class="form-control" id="d-q" placeholder="Поиск по слову или группе…"></div>' +
+      '<div class="card p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>Слово</th><th>Группа</th><th>Совпадение</th><th>Статус</th></tr></thead><tbody id="d-body"></tbody></table></div></div><div id="d-pager"></div>';
+    const body = $('#d-body', el), pager = $('#d-pager', el);
+    let q = '', seq = 0, timer = null;
+    const draw = r => {
+      body.innerHTML = r.dict.length ? r.dict.map(x =>
+        '<tr class="' + (x.status === 'испытательное' ? 'table-warning' : '') + '"><td class="fw-bold">' + esc(x.word) + '</td><td>' + esc(x.group) + '</td><td><span class="badge bg-light text-dark border">' + esc(x.match) + '</span></td>' +
+        '<td>' + (x.status === 'испытательное' ? '<i class="bi bi-hourglass-split text-warning" title="на проверке"></i>' : '<i class="bi bi-check-circle-fill text-success"></i>') + '<span class="small muted ms-2">' + esc(x.author) + '</span></td></tr>').join('') :
+        '<tr><td colspan="4" class="text-center muted py-4">Ничего не найдено</td></tr>';
+      pager.innerHTML = pagerHtml(r.page, r.pages); bindPager(pager, r.page, r.pages, n => load(q, n));
+    };
+    const load = (query, page) => { const my = ++seq; return api('dict.list', { q: query, page }).then(r => { if (my === seq && el.parentNode) { if (!query) pg.dict = r.page; draw(r); } }).catch(fail); };
+    draw(d);
+    $('#d-q', el).oninput = e => { q = e.target.value.trim(); clearTimeout(timer); timer = setTimeout(() => load(q, 1), 350); };
+    $$('[data-mod]', el).forEach(b => b.onclick = () => {
+      busy(b, true);
+      api('dict.moderate', { row: c.row, action: b.dataset.mod }).then(() => { toast(b.dataset.mod === 'ok' ? 'Добавлено в общий словарь' : 'Отклонено'); show(); }).catch(e => { busy(b, false); fail(e); });
+    });
+  });
+}
+
+// ---------------------------------------------------------------- непонятые фразы
+
+function wordGuess(phrase) {
+  const w = String(phrase).split(/\s+/).map(x => x.replace(/[^A-Za-zА-Яа-яЁёʻ'’-]/g, '')).filter(x => x.length >= 3)[0];
+  return (w || '').toLowerCase();
+}
+
+function viewUnknowns(el) {
+  return api('unknowns.list', { page: pg.unknowns }).then(d => {
+    pg.unknowns = d.page;
+    const opts = ['трата', 'приход'].map(k => '<optgroup label="' + (k === 'трата' ? 'Расходы' : 'Приходы') + '">' +
+      d.groups.filter(g => g.kind === k).map(g => '<option value="' + esc(g.name) + '">' + esc(g.name) + '</option>').join('') + '</optgroup>').join('');
+    el.innerHTML = '<h5 class="section-title">Непонятые фразы <span class="badge bg-danger rounded-pill ms-2" id="u-count">' + d.total + '</span></h5>' +
+      '<div class="muted small mb-3">Так люди реально пишут, а бот не понял. Добавьте слово в словарь — оно заработает у всех семей. Болтовню и планы — «Пропустить».</div>' +
+      '<div id="u-list">' + (d.unknowns.length ? d.unknowns.map(u =>
+        '<div class="card p-4 mb-3 border-start border-4 border-warning shadow-sm" data-row="' + u.row + '">' +
+        '<div class="d-flex justify-content-between mb-2 gap-2"><div class="fw-bolder fs-6" style="word-break:break-word">«' + esc(u.phrase) + '»</div><small class="text-muted text-nowrap">' + esc(u.time) + '</small></div>' +
+        '<div class="small muted mb-3">' + (u.family ? '<b>' + esc(u.family) + '</b> · ' : '') + esc(u.error) + '</div>' +
+        '<div class="d-flex gap-2 flex-wrap flex-sm-nowrap"><input type="text" class="form-control u-word" maxlength="40" value="' + esc(wordGuess(u.phrase)) + '" placeholder="слово или корень">' +
+        '<select class="form-select u-grp">' + opts + '</select></div>' +
+        '<div class="d-flex gap-2 mt-3"><button class="btn btn-tg flex-grow-1 fw-bold" data-act="add">В словарь</button><button class="btn btn-outline-secondary" data-act="skip">Пропустить</button></div></div>').join('') :
+        '<div class="card p-4 text-center text-muted">Непонятых фраз нет. Кот со всем справляется!</div>') + '</div>' + pagerHtml(d.page, d.pages);
+    bindPager(el, d.page, d.pages, n => { pg.unknowns = n; show(); });
+    const done = card => {
+      card.remove();
+      const left = $$('[data-row]', el).length; d.total = Math.max(0, d.total - 1); $('#u-count', el).textContent = d.total;
+      if (!left) { if (d.total > 0) show(); else $('#u-list', el).innerHTML = '<div class="card p-4 text-center text-muted">Всё разобрано. Спасибо!</div>'; }
+    };
+    $$('[data-row]', el).forEach(card => {
+      const row = Number(card.dataset.row);
+      const add = $('[data-act="add"]', card), skip = $('[data-act="skip"]', card);
+      if (!can('unknowns.resolve')) { add.disabled = skip.disabled = true; return; }
+      add.onclick = () => {
+        const word = $('.u-word', card).value.trim();
+        if (!word) { toast('Введите слово или корень', true); return; }
+        busy(add, true);
+        api('unknowns.resolve', { row, word, groupName: $('.u-grp', card).value }).then(() => { toast('Добавлено в словарь'); done(card); }).catch(e => { busy(add, false); fail(e); });
+      };
+      skip.onclick = () => { busy(skip, true); api('unknowns.dismiss', { row }).then(() => { toast('Пропущено'); done(card); }).catch(e => { busy(skip, false); fail(e); }); };
+    });
+  });
+}
+
+// ---------------------------------------------------------------- доступы
+
+function viewAccess(el) {
+  el.innerHTML = '<h5 class="section-title">Доступы</h5><div class="subnav" id="subnav">' +
+    [['staff', 'Сотрудники'], ['roles', 'Роли'], ['invites', 'Приглашения']].map(s => '<button data-s="' + s[0] + '" class="' + (sub === s[0] ? 'on' : '') + '">' + s[1] + '</button>').join('') +
+    '</div><div id="sub"></div>';
+  $$('#subnav button', el).forEach(b => b.onclick = () => { sub = b.dataset.s; viewAccess(el); });
+  const box = $('#sub', el);
+  return (sub === 'roles' ? subRoles(box) : sub === 'invites' ? subInvites(box) : subStaff(box)).catch(e => { if (el.parentNode || (e && e.code === 'session')) fail(e); });
+}
+
+function subStaff(box) {
+  return api('staff.list').then(d => {
+    const opts = r => d.roles.map(x => '<option value="' + esc(x.id) + '"' + (x.id === r ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('');
+    box.innerHTML = d.staff.map(s => {
+      const off = s.status !== 'активен';
+      return '<div class="card p-4 mb-3' + (off ? ' opacity-75' : '') + '"><div class="d-flex align-items-center mb-3"><div class="user-avatar me-3">' + esc((s.name || '?').charAt(0).toUpperCase()) + '</div>' +
+        '<div class="flex-grow-1"><div class="fw-bold fs-6">' + esc(s.name) + ' <span class="muted fw-normal">' + esc(s.user) + '</span></div>' +
+        '<div class="small muted">ID ' + esc(s.tg) + (s.seen ? ' · вход ' + esc(s.seen) : '') + '</div></div>' +
+        (s.root ? '<span class="badge bg-warning text-dark px-3 py-2 rounded-pill">корневой</span>' : (off ? '<span class="badge bg-secondary px-3 py-2 rounded-pill">отключён</span>' : '<span class="badge bg-success px-3 py-2 rounded-pill">активен</span>')) + '</div>' +
+        (s.root ? '<div class="small muted p-2 rounded">Роль «Руководитель проекта» привязана к настройке ENV_ADMIN_TG и не снимается.</div>' :
+          '<div class="d-flex gap-2 flex-wrap flex-sm-nowrap"><select class="form-select flex-grow-1 form-control-responsive" data-role="' + esc(s.tg) + '">' + opts(s.role) + '</select>' +
+          '<button class="btn form-control-responsive ' + (off ? 'btn-outline-success' : 'btn-outline-danger') + '" data-st="' + esc(s.tg) + '" data-to="' + (off ? 'активен' : 'отключён') + '" data-name="' + esc(s.name) + '">' + (off ? 'Вернуть' : 'Отключить') + '</button></div>' +
+          (s.note ? '<div class="small muted mt-2">' + esc(s.note) + '</div>' : '')) + '</div>';
+    }).join('') + (d.staff.length === 1 ? '<div class="card p-4 text-center muted small">Пока вы один. Создайте приглашение во вкладке «Приглашения».</div>' : '');
+    $$('[data-role]', box).forEach(sel => sel.onchange = () => {
+      const name = sel.options[sel.selectedIndex].text;
+      ask('Сменить роль?', 'Новая роль: «' + name + '».', 'Сменить').then(ok => {
+        if (!ok) return subStaff(box);
+        api('staff.setRole', { tg: sel.dataset.role, role: sel.value }).then(() => { toast('Роль изменена'); subStaff(box); }).catch(e => { fail(e); subStaff(box); });
+      });
+    });
+    $$('[data-st]', box).forEach(b => b.onclick = () => {
+      const off = b.dataset.to === 'отключён';
+      ask(off ? 'Отключить доступ?' : 'Вернуть доступ?', b.dataset.name + (off ? ' больше не сможет открывать панель.' : ' снова сможет открывать панель.'), off ? 'Отключить' : 'Вернуть', off).then(ok => {
+        if (!ok) return;
+        api('staff.setStatus', { tg: b.dataset.st, status: b.dataset.to }).then(() => { toast('Готово'); subStaff(box); }).catch(fail);
+      });
+    });
+  });
+}
+
+function permEditor(role, perms) {
+  const groups = {}; perms.forEach(p => { (groups[p.g] = groups[p.g] || []).push(p); });
+  return Object.keys(groups).map(g => '<div class="perm-group">' + esc(g) + '</div>' + groups[g].map(p =>
+    '<label class="perm-row"><span class="' + (p.d ? 'perm-danger' : '') + '">' + (p.d ? '⚠ ' : '') + esc(p.t) + (p.b ? '' : '<span class="soon-tag">скоро</span>') + '</span>' +
+    '<span class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" data-k="' + esc(p.k) + '"' + ((role.all || role.perms.indexOf(p.k) >= 0) ? ' checked' : '') + (role.all ? ' disabled' : '') + '></span></label>').join('')).join('');
+}
+
+function roleCard(r, perms, templates) {
+  const isNew = !r.id;
+  return '<div class="card p-4 mb-4" data-rid="' + esc(r.id) + '">' +
+    '<div class="d-flex justify-content-between align-items-center mb-3"><div class="small fw-bold text-muted">' + (isNew ? 'Новая роль' : 'В роли: ' + r.members + ' чел.') + '</div>' + (r.all ? '<span class="badge bg-warning text-dark px-3 py-1 rounded-pill">все права</span>' : '') + '</div>' +
+    '<input class="form-control fw-bold mb-3" data-f="name" maxlength="40" placeholder="Название роли" value="' + esc(r.name) + '">' +
+    '<input class="form-control mb-3" data-f="desc" maxlength="140" placeholder="Описание (необязательно)" value="' + esc(r.desc) + '">' +
+    (isNew ? '<select class="form-select mb-3" data-f="tpl"><option value="">Начать с пустых прав</option>' + templates.map(t => '<option value="' + esc(t.id) + '">Скопировать права: ' + esc(t.name) + '</option>').join('') + '</select>' : '') +
+    (r.all ? '<div class="small muted mb-3 p-2 rounded">Права руководителя проекта изменить нельзя — можно переименовать роль.</div>' : '') +
+    '<div data-perms class="p-3 rounded-3 mb-3 border">' + permEditor(r, perms) + '</div>' +
+    '<div class="d-flex gap-2"><button class="btn btn-tg flex-grow-1 py-2 fw-bold" data-act="save">Сохранить</button>' +
+    (isNew ? '<button class="btn btn-light py-2" data-act="cancel">Отмена</button>' : '<button class="btn btn-outline-danger py-2" data-act="del"' + ((r.system || r.members) ? ' disabled' : '') + '>Удалить</button>') + '</div></div>';
+}
+
+function subRoles(box) {
+  return api('roles.list').then(d => {
+    box.innerHTML = '<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4"><div class="muted small">Названия и права ролей настраиваете вы.</div><button class="btn btn-tg px-4" id="role-new"><i class="bi bi-plus-lg me-1"></i> Новая роль</button></div>' +
+      '<div id="newrole"></div>' + d.roles.map(r => roleCard(r, d.perms, d.roles)).join('');
+    const bind = card => {
+      const tpl = $('[data-f="tpl"]', card);
+      if (tpl) tpl.onchange = () => { const src = d.roles.find(x => x.id === tpl.value); $$('[data-k]', card).forEach(c => { c.checked = !!src && (src.all || src.perms.indexOf(c.dataset.k) >= 0); }); };
+      $('[data-act="save"]', card).onclick = e => {
+        const btn = e.currentTarget, rid = card.dataset.rid;
+        const perms = $$('[data-k]', card).filter(c => c.checked && !c.disabled).map(c => c.dataset.k);
+        const old = d.roles.find(x => x.id === rid), added = perms.filter(k => !old || old.perms.indexOf(k) < 0);
+        const danger = d.perms.filter(p => p.d && added.indexOf(p.k) >= 0).map(p => '• ' + p.t);
+        const doSave = () => { busy(btn, true); api('roles.save', { id: rid, name: $('[data-f="name"]', card).value, desc: $('[data-f="desc"]', card).value, perms }).then(() => { toast('Роль сохранена'); subRoles(box); }).catch(err => { busy(btn, false); fail(err); }); };
+        if (danger.length) ask('Выдать опасные права?', 'Роль получит:\n' + danger.join('\n'), 'Выдать', true).then(ok => ok && doSave()); else doSave();
+      };
+      const del = $('[data-act="del"]', card), cancel = $('[data-act="cancel"]', card);
+      if (del) del.onclick = () => ask('Удалить роль?', 'Роль «' + card.querySelector('[data-f="name"]').value + '» будет удалена.', 'Удалить', true).then(ok => ok && api('roles.delete', { id: card.dataset.rid }).then(() => { toast('Роль удалена'); subRoles(box); }).catch(fail));
+      if (cancel) cancel.onclick = () => { $('#newrole', box).innerHTML = ''; };
+    };
+    $$('[data-rid]', box).forEach(c => { if (c.dataset.rid) bind(c); });
+    $('#role-new', box).onclick = () => {
+      $('#newrole', box).innerHTML = roleCard({ id: '', name: '', desc: '', members: 0, all: false, system: false, perms: [] }, d.perms, d.roles);
+      bind($('#newrole [data-rid]', box));
+      try { $('#newrole', box).scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    };
+  });
+}
+
+function subInvites(box) {
+  return Promise.all([api('staff.list'), api('invite.list')]).then(res => {
+    const roles = res[0].roles, inv = res[1].invites;
+    box.innerHTML = '<div class="card p-4 mb-4 shadow-sm"><div class="fw-bold mb-3 fs-5">Новое приглашение</div>' +
+      '<select class="form-select mb-3" id="inv-role">' + roles.map(r => '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>').join('') + '</select>' +
+      '<select class="form-select mb-3" id="inv-hours"><option value="1">Действует 1 час</option><option value="24" selected>Действует 24 часа</option><option value="168">Действует 7 дней</option></select>' +
+      '<input class="form-control mb-4" id="inv-note" maxlength="60" placeholder="Заметка: для кого (необязательно)">' +
+      '<button class="btn btn-tg w-100 py-2 fw-bold" id="inv-go">Создать ссылку</button><div id="inv-out"></div></div>' +
+      '<h5 class="section-title">Приглашения</h5>' + (inv.length ? inv.map(i =>
+        '<div class="card p-4 mb-3 border-start border-4 ' + (i.status === 'активно' ? 'border-success' : 'border-secondary') + '"><div class="d-flex justify-content-between align-items-center"><div><div class="fw-bold fs-6">' + esc(i.role) + (i.note ? ' <span class="muted fw-normal">· ' + esc(i.note) + '</span>' : '') + '</div>' +
+        '<div class="small muted mt-1">до ' + esc(i.expires) + (i.usedBy ? ' · принял ID ' + esc(i.usedBy) : '') + '</div></div>' +
+        '<div class="text-end"><span class="badge rounded-pill px-3 py-1 ' + (i.status === 'активно' ? 'bg-success' : i.status === 'использовано' ? 'bg-primary' : 'bg-secondary') + '">' + esc(i.status) + '</span>' +
+        (i.status === 'активно' ? '<div class="mt-2"><button class="btn btn-sm btn-outline-danger py-1" data-rev="' + esc(i.id) + '">Отозвать</button></div>' : '') + '</div></div></div>').join('') : '<div class="muted small text-center p-4">Приглашений пока нет.</div>');
+    $('#inv-go', box).onclick = e => {
+      const btn = e.currentTarget; busy(btn, true);
+      api('invite.create', { role: $('#inv-role', box).value, hours: Number($('#inv-hours', box).value), note: $('#inv-note', box).value }).then(r => {
+        busy(btn, false);
+        $('#inv-out', box).innerHTML = '<div class="mt-4 p-3 rounded-3 border"><div class="small fw-bold text-success mb-2">Отправьте эту ссылку сотруднику (она одноразовая):</div><div class="linkbox mb-3 fw-medium">' + esc(r.link) + '</div>' +
+          '<div class="d-flex gap-2"><button class="btn btn-primary flex-grow-1 fw-bold" id="inv-copy"><i class="bi bi-clipboard me-2"></i>Скопировать</button><button class="btn btn-outline-primary flex-grow-1 fw-bold" id="inv-share"><i class="bi bi-send me-2"></i>Поделиться</button></div></div>';
+        $('#inv-copy', box).onclick = () => copyText(r.link).then(() => toast('Ссылка скопирована')).catch(() => toast('Не удалось скопировать — выделите ссылку и скопируйте вручную', true));
+        $('#inv-share', box).onclick = () => {
+          const url = 'https://t.me/share/url?url=' + encodeURIComponent(r.link) + '&text=' + encodeURIComponent('Приглашение в команду «Нуль Забот»');
+          try { const tg = window.Telegram && window.Telegram.WebApp; if (tg && tg.openTelegramLink) { tg.openTelegramLink(url); return; } } catch (er) {}
+          window.open(url, '_blank');
+        };
+      }).catch(err => { busy(btn, false); fail(err); });
+    };
+    $$('[data-rev]', box).forEach(b => b.onclick = () => ask('Отозвать приглашение?', 'Ссылка перестанет работать.', 'Отозвать', true).then(ok => ok && api('invite.revoke', { id: b.dataset.rev }).then(() => { toast('Отозвано'); subInvites(box); }).catch(fail)));
+  });
+}
+
+// ---------------------------------------------------------------- аудит
+
+function viewAudit(el) {
+  return api('audit.list', { page: pg.audit }).then(d => {
+    pg.audit = d.page;
+    el.innerHTML = '<h5 class="section-title">Журнал аудита</h5><div class="card p-0 mb-3 shadow-sm"><div class="p-3 border-bottom d-flex gap-2 flex-wrap">' +
+      '<select class="form-select flex-grow-1" id="au-who"><option value="">Все сотрудники</option>' + d.people.map(p => '<option value="' + esc(p.tg) + '">' + esc(p.name) + '</option>').join('') + '</select>' +
+      '<input class="form-control flex-grow-1" id="au-act" placeholder="Действие (например role)"><button class="btn btn-tg px-4 fw-bold" id="au-go">Показать</button></div>' +
+      '<div class="table-responsive"><table class="table mb-0"><thead><tr><th>Время</th><th>Кто</th><th>Действие</th><th>Детали</th></tr></thead><tbody id="au-body"></tbody></table></div></div><div id="au-pager"></div>';
+    const body = $('#au-body', el), pager = $('#au-pager', el);
+    const draw = r => {
+      body.innerHTML = r.rows.length ? r.rows.map(x =>
+        '<tr><td class="text-muted small">' + esc(x.time) + '</td><td class="fw-bold small">' + esc(x.name) + '<div class="muted fw-normal">' + esc(x.role) + '</div></td>' +
+        '<td><span class="badge rounded-pill px-3 py-1 ' + (x.result === 'отказ' ? 'bg-danger' : 'bg-info text-dark') + '">' + esc(actName(x.action)) + '</span></td><td class="small">' + esc(x.target) + (x.details ? ' — ' + esc(x.details) : '') + '</td></tr>').join('') :
+        '<tr><td colspan="4" class="text-center muted py-5">Записей нет</td></tr>';
+      pager.innerHTML = pagerHtml(r.page, r.pages); bindPager(pager, r.page, r.pages, n => load(n));
+    };
+    const load = page => api('audit.list', { page, tg: $('#au-who', el).value, action: $('#au-act', el).value }).then(r => { if (el.parentNode) { pg.audit = r.page; draw(r); } }).catch(fail);
+    draw(d);
+    $('#au-go', el).onclick = () => load(1);
+  });
+}
+
+// ---------------------------------------------------------------- песочница
+
+function viewSandbox(el) {
+  const ex = ['вчера яндекс 40к', 'хлеб 10 такси 20', '+5 млн зп', '4 ляма 200 т машина', 'kecha dorixona 50', 'coffee 25'];
+  el.innerHTML = '<h5 class="section-title">Песочница разбора</h5><div class="card p-4 mb-3 shadow-sm"><div class="muted small mb-3">Как бот разберёт фразу по общему словарю. Ничего никуда не записывается.</div>' +
+    '<textarea class="form-control mb-3" id="sb-text" rows="2" placeholder="вчера яндекс 40к"></textarea>' +
+    '<div class="d-flex gap-2 mb-3"><select class="form-select w-auto" id="sb-lang"><option value="ru">Названия групп: русский</option><option value="uz">Oʻzbekcha</option><option value="en">English</option></select>' +
+    '<button class="btn btn-tg flex-grow-1 fw-bold" id="sb-go">Разобрать</button></div>' + ex.map(x => '<span class="chip" data-ex="' + esc(x) + '">' + esc(x) + '</span>').join('') + '</div><div id="sb-out"></div>';
+  $$('[data-ex]', el).forEach(c => c.onclick = () => { $('#sb-text', el).value = c.dataset.ex; });
+  $('#sb-go', el).onclick = e => {
+    const btn = e.currentTarget; busy(btn, true);
+    api('sandbox.parse', { text: $('#sb-text', el).value, lang: $('#sb-lang', el).value }).then(r => {
+      busy(btn, false);
+      $('#sb-out', el).innerHTML = r.rows.length ? r.rows.map(x =>
+        '<div class="card p-4 mb-3 border-start border-4 border-success"><div class="d-flex justify-content-between mb-2"><div class="fw-bolder fs-5">' + esc(x.category) + '</div><div class="fw-bolder fs-5 text-success">' + esc(x.amountText) + '</div></div>' +
+        '<div class="small fw-bold text-muted mb-3">' + esc(x.date) + ' · <span class="badge ' + (x.type === 'Доход' ? 'bg-success' : 'bg-secondary') + '">' + esc(x.type) + '</span></div>' +
+        '<div class="d-flex flex-wrap gap-2">' + (x.group ? '<span class="badge bg-primary px-3 py-2">' + esc(x.group) + '</span>' : '<span class="badge bg-warning text-dark px-3 py-2">Не размечено</span>') +
+        (x.typo ? ' <span class="badge bg-info text-dark px-3 py-2">исправлена опечатка</span>' : '') +
+        x.mixed.map(m => ' <span class="badge bg-light text-dark border px-3 py-2">' + esc(m) + '</span>').join('') + '</div>' +
+        (x.rules.length ? '<div class="small muted mt-3">правила: <b>' + x.rules.map(esc).join(', ') + '</b></div>' : '') +
+        (x.unknown.length ? '<div class="small text-danger mt-2 fw-bold">Неизвестные слова: ' + x.unknown.map(esc).join(', ') + '</div>' : '') +
+        (x.flag ? '<div class="small text-danger mt-2 fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i> ' + esc(x.flag) + '</div>' : '') + '</div>').join('') :
+        '<div class="card p-4 muted text-center">' + esc(r.note) + '</div>';
+    }).catch(err => { busy(btn, false); fail(err); });
+  };
+}
+
+// ---------------------------------------------------------------- диагностика хранилища (только руководитель)
+// Проверяет, что реально можно хранить на телефоне внутри этого окна. Ничего не отправляется на сервер.
+
+const DIAG_KEY = 'nz_diag_v1';
+
+function diagTimeout(p, ms) {
+  return new Promise(resolve => {
+    let done = false;
+    const t = setTimeout(() => { if (!done) { done = true; resolve({ ok: false, err: 'нет ответа за ' + Math.round(ms / 1000) + ' с' }); } }, ms);
+    Promise.resolve(p).then(r => { if (!done) { done = true; clearTimeout(t); resolve(r); } },
+      e => { if (!done) { done = true; clearTimeout(t); resolve({ ok: false, err: String((e && e.message) || e) }); } });
+  });
+}
+
+// как настоящие данные семьи: n компактных записей (около 60 байт каждая)
+function diagBlob(n) {
+  const rows = [];
+  for (let i = 0; i < n; i++) rows.push(['2026-10-' + (10 + i % 20), i % 9 ? 'Р' : 'Д', 10000 + i * 7, 'Продукты ' + (i % 40), 'М']);
+  return JSON.stringify(rows);
+}
+const diagNow = () => (window.performance && performance.now) ? performance.now() : Date.now();
+function diagMs(fn) { const t0 = diagNow(); fn(); return Math.round(diagNow() - t0); }
+function diagT(v) { try { const t = JSON.parse(v).t; return typeof t === 'number' ? t : null; } catch (e) { return null; } }
+function diagAgo(t) {
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  return m < 60 ? m + ' мин назад' : (m < 2880 ? Math.round(m / 60) + ' ч назад' : Math.round(m / 1440) + ' дн назад');
+}
+
+function diagLocal() {
+  try {
+    const ls = window.localStorage, marker = JSON.stringify({ t: Date.now() }), old = ls.getItem(DIAG_KEY);
+    ls.setItem(DIAG_KEY, marker);
+    if (ls.getItem(DIAG_KEY) !== marker) return { ok: false, err: 'записано, но прочитано другое' };
+    let cap = 0;
+    [100, 500, 2000].some(kb => { try { ls.setItem(DIAG_KEY + '_blob', new Array(kb * 1024 + 1).join('x')); cap = kb; return false; } catch (e) { return true; } });
+    let readMs = null;
+    try { ls.setItem(DIAG_KEY + '_data', diagBlob(8000)); readMs = diagMs(() => { JSON.parse(ls.getItem(DIAG_KEY + '_data')).reduce((s, r) => s + r[2], 0); }); } catch (e) {}
+    try { ls.removeItem(DIAG_KEY + '_blob'); ls.removeItem(DIAG_KEY + '_data'); } catch (e) {}
+    return { ok: true, prev: diagT(old), cap, readMs };
+  } catch (e) { return { ok: false, err: String((e && e.message) || e) }; }
+}
+
+function diagIdb() {
+  return new Promise(resolve => {
+    if (!window.indexedDB) { resolve({ ok: false, err: 'недоступно в этом окне' }); return; }
+    let req, prev = null;
+    try { req = window.indexedDB.open('nz_diag', 1); } catch (e) { resolve({ ok: false, err: String((e && e.message) || e) }); return; }
+    req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch (e) {} };
+    req.onerror = () => resolve({ ok: false, err: (req.error && req.error.message) || 'не удалось открыть базу' });
+    req.onblocked = () => resolve({ ok: false, err: 'база заблокирована' });
+    req.onsuccess = () => {
+      const db = req.result;
+      try {
+        const tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'), g = st.get('marker');
+        g.onsuccess = () => { prev = g.result && typeof g.result.t === 'number' ? g.result.t : null; st.put({ t: Date.now() }, 'marker'); st.put(diagBlob(8000), 'blob'); };
+        tx.onerror = tx.onabort = () => { try { db.close(); } catch (e) {} resolve({ ok: false, err: (tx.error && tx.error.message) || 'запись отклонена' }); };
+        tx.oncomplete = () => {
+          const t0 = diagNow(), g2 = db.transaction('kv', 'readonly').objectStore('kv').get('blob');
+          g2.onsuccess = () => { let sum = 0; try { sum = JSON.parse(g2.result).reduce((s, r) => s + r[2], 0); } catch (e) {} const ms = Math.round(diagNow() - t0); try { db.close(); } catch (e) {} resolve({ ok: !!sum, err: sum ? '' : 'прочитано не то, что записано', prev, readMs: ms }); };
+          g2.onerror = () => { try { db.close(); } catch (e) {} resolve({ ok: false, err: 'не удалось прочитать' }); };
+        };
+      } catch (e) { try { db.close(); } catch (x) {} resolve({ ok: false, err: String((e && e.message) || e) }); }
+    };
+  });
+}
+
+// kind: 'DeviceStorage' | 'CloudStorage' — их даёт мост Telegram, внутри чужой страницы его может не быть
+function diagTg(kind) {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg) return Promise.resolve({ ok: false, err: 'мост Telegram в этом окне не виден' });
+  const st = tg[kind];
+  if (!st) return Promise.resolve({ ok: false, err: 'не поддерживается этой версией Telegram (' + (tg.version || '?') + ')' });
+  return new Promise(resolve => {
+    try {
+      const marker = JSON.stringify({ t: Date.now() });
+      st.getItem(DIAG_KEY, (e1, old) => {
+        st.setItem(DIAG_KEY, marker, e2 => {
+          if (e2) { resolve({ ok: false, err: String(e2) }); return; }
+          st.getItem(DIAG_KEY, (e3, back) => resolve(e3 ? { ok: false, err: String(e3) } : (back === marker ? { ok: true, prev: old ? diagT(old) : null } : { ok: false, err: 'прочитано другое' })));
+        });
+      });
+    } catch (e) { resolve({ ok: false, err: String((e && e.message) || e) }); }
+  });
+}
+
+function diagQuota() {
+  if (!(navigator.storage && navigator.storage.estimate)) return { ok: false, err: 'недоступно' };
+  return navigator.storage.estimate().then(e => ({ ok: true, quotaMb: Math.round((e.quota || 0) / 1048576), usageKb: Math.round((e.usage || 0) / 1024) }));
+}
+
+const DIAG_ROWS = [['local', 'Хранилище браузера (localStorage)'], ['idb', 'База браузера (IndexedDB)'], ['device', 'Хранилище Telegram на устройстве'], ['cloud', 'Облачное хранилище Telegram'], ['quota', 'Квота браузера']];
+
+function diagEnv() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  let framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  return { bridge: !!tg, version: (tg && tg.version) || '', platform: (tg && tg.platform) || '', initData: tg && tg.initData ? tg.initData.length : 0, framed };
+}
+
+function diagDetail(k, r) {
+  if (!r.ok) return r.err || 'недоступно';
+  if (k === 'quota') return 'доступно ≈ ' + r.quotaMb + ' МБ, занято ' + r.usageKb + ' КБ';
+  const parts = [];
+  if (r.cap !== undefined) parts.push(r.cap === 0 ? 'даже 100 КБ не записывается' : (r.cap >= 2000 ? 'вмещает 2 МБ и больше' : 'предел между ' + r.cap + ' КБ и ' + (r.cap === 100 ? 500 : 2000) + ' КБ'));
+  if (r.readMs !== null && r.readMs !== undefined) parts.push('прочитать и просуммировать 8000 записей — ' + r.readMs + ' мс');
+  if (k === 'cloud') parts.push('но до 4 КБ на запись');
+  parts.push(r.prev ? 'с прошлого раза данные сохранились (' + diagAgo(r.prev) + ')' : 'прошлых данных не найдено (первый запуск или хранилище очищено)');
+  return parts.join(' · ');
+}
+
+function diagVerdict(res) {
+  const dev = res.device && res.device.ok, cloud = res.cloud && res.cloud.ok, idb = res.idb && res.idb.ok, ls = res.local && res.local.ok;
+  let text;
+  if (dev) text = 'Лучший вариант: хранилище Telegram на устройстве. Данные остаются на телефоне и читаются мгновенно.';
+  else if (idb || ls) {
+    const kept = (res.idb && res.idb.prev) || (res.local && res.local.prev);
+    text = kept ? 'Браузерное хранилище работает и сохраняется между входами: можно хранить данные семьи на телефоне.'
+      : 'Браузерное хранилище работает, но сохранится ли оно между входами, пока неизвестно. Закройте панель, откройте её снова через 10 минут и на следующий день, затем вернитесь на эту вкладку: у хранилища должно быть написано «сохранились».';
+  } else text = 'Хранить данные на телефоне в этом окне нельзя. Остаётся быстрая загрузка при каждом входе, без запоминания между входами.';
+  if (cloud && !dev) text += ' Облачное хранилище Telegram доступно, но оно маленькое (до 4 КБ на запись): для кэша не годится, годится для настроек.';
+  return text;
+}
+
+function diagReport(env, res, verdict) {
+  const L = ['Диагностика хранилища · страница ' + PAGE_VERSION + ' · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+    'Мост Telegram: ' + (env.bridge ? 'виден (версия ' + env.version + ', ' + env.platform + ', данные входа ' + env.initData + ' знаков)' : 'не виден') + ' · вложенное окно: ' + (env.framed ? 'да' : 'нет')];
+  DIAG_ROWS.forEach(r => { const x = res[r[0]]; L.push((x && x.ok ? '✅ ' : '❌ ') + r[1] + ': ' + (x ? diagDetail(r[0], x) : 'нет результата')); });
+  L.push('Вывод: ' + verdict);
+  return L.join('\n');
+}
+
+function viewDiag(el) {
+  const env = diagEnv();
+  el.innerHTML = '<h5 class="section-title">Диагностика хранилища</h5>' +
+    '<div class="muted small mb-3">Проверка, что реально можно хранить на телефоне внутри этого окна. Ничего не отправляется на сервер. Страница ' + esc(PAGE_VERSION) + '.</div>' +
+    '<div class="card p-3 mb-3 small"><div><b>Мост Telegram:</b> ' + (env.bridge ? 'виден · версия ' + esc(env.version) + ' · ' + esc(env.platform) + ' · данные входа ' + env.initData + ' знаков' : 'не виден') + '</div>' +
+    '<div><b>Страница во вложенном окне:</b> ' + (env.framed ? 'да' : 'нет') + '</div>' +
+    (env.bridge ? '' : '<div class="muted mt-1">Хранилище Telegram недоступно: так бывает для страниц Apps Script, это ожидаемо.</div>') + '</div>' +
+    '<div class="card p-0 mb-3"><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Где</th><th></th><th>Что получилось</th></tr></thead><tbody id="dg-body">' +
+    DIAG_ROWS.map(r => '<tr id="dg-' + r[0] + '"><td class="fw-bold small">' + esc(r[1]) + '</td><td>⏳</td><td class="small muted">проверяется…</td></tr>').join('') + '</tbody></table></div></div>' +
+    '<div id="dg-verdict"></div>' +
+    '<div class="d-flex gap-2 flex-wrap mb-4"><button class="btn btn-tg px-4 fw-bold" id="dg-again">Проверить снова</button><button class="btn btn-outline-primary px-4 fw-bold" id="dg-copy" disabled><i class="bi bi-clipboard me-2"></i>Скопировать отчёт</button></div>';
+  let report = '';
+  const run = () => {
+    $$('tbody tr', el).forEach(tr => { tr.innerHTML = '<td class="fw-bold small">' + esc(DIAG_ROWS.filter(r => 'dg-' + r[0] === tr.id)[0][1]) + '</td><td>⏳</td><td class="small muted">проверяется…</td>'; });
+    $('#dg-verdict', el).innerHTML = ''; $('#dg-copy', el).disabled = true;
+    const draw = (k, r) => {
+      if (!el.parentNode) return;
+      const tr = $('#dg-' + k, el), label = DIAG_ROWS.filter(x => x[0] === k)[0][1];
+      tr.innerHTML = '<td class="fw-bold small">' + esc(label) + '</td><td>' + (r.ok ? '✅' : '❌') + '</td><td class="small">' + esc(diagDetail(k, r)) + '</td>';
+    };
+    const jobs = [['local', () => diagLocal()], ['idb', diagIdb], ['device', () => diagTg('DeviceStorage')], ['cloud', () => diagTg('CloudStorage')], ['quota', diagQuota]], res = {};
+    Promise.all(jobs.map(j => diagTimeout(Promise.resolve().then(j[1]), 3000).then(r => { res[j[0]] = r; draw(j[0], r); }))).then(() => {
+      if (!el.parentNode) return;
+      const v = diagVerdict(res);
+      report = diagReport(env, res, v);
+      $('#dg-verdict', el).innerHTML = '<div class="card p-3 mb-3 border-start border-4 border-primary"><div class="fw-bold mb-1">Вывод</div><div>' + esc(v) + '</div></div>';
+      $('#dg-copy', el).disabled = false;
+    });
+  };
+  $('#dg-again', el).onclick = run;
+  $('#dg-copy', el).onclick = () => copyText(report).then(() => toast('Отчёт скопирован — пришлите его мне')).catch(() => toast('Не удалось скопировать — сделайте скриншот экрана', true));
+  run();
+}
+
+// ---------------------------------------------------------------- старт
+
+function hideSplash() {
+  const l = $('#loader');
+  if (!l) return;
+  l.className = 'hide';
+  setTimeout(() => { const x = $('#loader'); if (x) x.remove(); }, 400);
+}
+
+function initTelegram() { try { const tg = window.Telegram && window.Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); } } catch (e) {} }
+
+function start() {
+  show();
+  hideSplash();
+  initTelegram();
+  // страница открылась — просим сервер убрать из чата /admin и «Панель управления…» (в фоне, чтобы вход не замедлять)
+  if (CLEAN) setTimeout(() => { api('chat.cleanup').catch(() => {}); }, 900);
+}
+
+window.addEventListener('load', initTelegram);
+if (ME0) { me = ME0; start(); }
+else api('me').then(d => { me = d; start(); }).catch(e => { hideSplash(); fail(e); if (!e || e.code !== 'session') $('#app').innerHTML = '<div class="card p-4 text-center muted">' + esc((e && e.error) || 'Не удалось загрузить панель') + '</div>'; });
+</script>
+</body>
+</html>
